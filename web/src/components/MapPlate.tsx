@@ -6,15 +6,17 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Aoi, MethodologyBand, ReferencePoint, Site, Tile, Zone } from '@/lib/types';
 import {
   LAYERS,
-  UNIFORM_FILL,
   bandColor,
   computeDomains,
+  exceedanceUniformColor,
   linearTicks,
   paintForLayer,
+  temperatureUniformColor,
   zoneColor,
   zonesInLegendOrder,
   type LayerKey,
 } from '@/lib/scales';
+import { coverageFrame } from '@/lib/coverage';
 import { summarizeField } from '@/lib/findings';
 import { bandRange, cToF, hours, latLon, num, plural, score, shortSiteName, temp } from '@/lib/format';
 import { useHeatBriefUi } from './HeatBriefUi';
@@ -144,6 +146,7 @@ export function MapPlate({
   const { layer, setLayer, selectedSiteId, registerMapApi, selectSiteFromMap } = useHeatBriefUi();
 
   const domains = useMemo(() => computeDomains(tiles), [tiles]);
+  const frame = useMemo(() => coverageFrame(tiles, aoi, sites, referencePoints), [tiles, aoi, sites, referencePoints]);
   const field = useMemo(() => summarizeField(tiles, zones), [tiles, zones]);
   const tileById = useMemo(() => new Map(tiles.map((t) => [t.id, t])), [tiles]);
   const sortedTiles = useMemo(() => [...tiles].sort((a, b) => b.severity_score - a.severity_score), [tiles]);
@@ -294,18 +297,15 @@ export function MapPlate({
 
         maplibregl.setWorkerUrl(WORKER_URL);
 
-        const b = aoi.bounds;
-        const bounds: [[number, number], [number, number]] = [
-          [b.west, b.south],
-          [b.east, b.north],
-        ];
+        const bounds = frame.bounds;
+        const [[west, south], [east, north]] = bounds;
         const narrow = (wrapRef.current?.clientWidth ?? 800) < 540;
         const pad = narrow ? 14 : 28;
-        const padLon = (b.east - b.west) * 0.9;
-        const padLat = (b.north - b.south) * 0.9;
+        const padLon = Math.max(east - west, 0.004) * 0.9;
+        const padLat = Math.max(north - south, 0.004) * 0.9;
         const maxBounds: LngLatBoundsLike = [
-          [b.west - padLon, b.south - padLat],
-          [b.east + padLon, b.north + padLat],
+          [west - padLon, south - padLat],
+          [east + padLon, north + padLat],
         ];
 
         const tileFeatures = {
@@ -340,7 +340,7 @@ export function MapPlate({
             },
             aoi: {
               type: 'geojson',
-              data: { type: 'Feature', properties: {}, geometry: aoi.polygon },
+              data: { type: 'Feature', properties: {}, geometry: frame.geometry as never },
             },
             tiles: {
               type: 'geojson',
@@ -429,7 +429,7 @@ export function MapPlate({
         m.addControl(new maplibregl.ScaleControl({ maxWidth: 104, unit: 'metric' }), 'bottom-left');
 
         const canvas = m.getCanvas();
-        canvas.setAttribute('aria-label', 'Heat map of Central City South. Arrow keys pan the map; plus and minus zoom.');
+        canvas.setAttribute('aria-label', `Heat map of ${aoi.name}. Arrow keys pan the map; plus and minus zoom.`);
 
         /* ----- pins ----- */
         const pins: PinEntry[] = [];
@@ -687,20 +687,13 @@ export function MapPlate({
       fitAoi: () => {
         const map = mapRef.current;
         if (!map) return;
-        const b = aoi.bounds;
         const reduced = reducedRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const p = (wrapRef.current?.clientWidth ?? 800) < 540 ? 14 : 28;
-        map.fitBounds(
-          [
-            [b.west, b.south],
-            [b.east, b.north],
-          ],
-          { padding: p, duration: reduced ? 0 : 450, essential: true },
-        );
+        map.fitBounds(frame.bounds, { padding: p, duration: reduced ? 0 : 450, essential: true });
       },
     });
     return () => registerMapApi(null);
-  }, [aoi, ready, registerMapApi]);
+  }, [frame, ready, registerMapApi]);
 
   /* ---------------- control handlers ---------------- */
 
@@ -716,16 +709,9 @@ export function MapPlate({
   const fitAoi = () => {
     const map = mapRef.current;
     if (!map) return;
-    const b = aoi.bounds;
     const reduced = reducedRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const p = (wrapRef.current?.clientWidth ?? 800) < 540 ? 14 : 28;
-    map.fitBounds(
-      [
-        [b.west, b.south],
-        [b.east, b.north],
-      ],
-      { padding: p, duration: reduced ? 0 : 450, essential: true },
-    );
+    map.fitBounds(frame.bounds, { padding: p, duration: reduced ? 0 : 450, essential: true });
   };
 
   const chipForBand = (label: string): string => {
@@ -1049,7 +1035,7 @@ function TemperatureLegend({
         <>
           <div
             className="ramp ramp--solid"
-            style={{ background: UNIFORM_FILL }}
+            style={{ background: temperatureUniformColor(min) }}
             role="img"
             aria-label={`Every tile returned ${num(min, 2)} degrees Celsius (${num(cToF(min), 2)} degrees Fahrenheit)`}
           />
@@ -1113,7 +1099,7 @@ function ExceedanceLegend({
         <>
           <div
             className="ramp ramp--solid"
-            style={{ background: UNIFORM_FILL }}
+            style={{ background: exceedanceUniformColor(min) }}
             role="img"
             aria-label={`Every tile returned ${num(min, 1)} Exceedance hours`}
           />
