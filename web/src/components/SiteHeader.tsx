@@ -9,7 +9,6 @@ export function SiteHeader() {
           <a href="#map">Map</a>
           <a href="#sites">Sites</a>
           <a href="#zones">Heat Zones</a>
-          <a href="#why-aoi">Why this AOI</a>
           <a href="#heat-intelligence-report">Heat Intelligence Report</a>
           <a href="#method">Method</a>
         </nav>

@@ -158,8 +158,19 @@ export interface TileDomains {
   exceedUniform: boolean;
 }
 
-/** Flat fill for a layer whose values are identical on every tile. */
-export const UNIFORM_FILL = rampColor(0.5);
+/**
+ * Solid fills for uniform fields. Each layer gets its own fixed display
+ * anchor rather than one shared flat colour, so switching layers always
+ * changes the map visibly even when every tile returns the same reading.
+ * These anchors are display-only; tooltips and legends show the real value.
+ */
+export function temperatureUniformColor(valueC: number): string {
+  return rampColor((valueC - 10) / (45 - 10));
+}
+
+export function exceedanceUniformColor(hoursValue: number): string {
+  return rampColor(hoursValue / 12);
+}
 
 const UNIFORM_EPSILON = 0.005;
 
@@ -232,9 +243,9 @@ export function zoneExpression(zones: Zone[]): MapExpr {
 export function paintForLayer(layer: LayerKey, domains: TileDomains, zones: Zone[]): MapExpr | string {
   switch (layer) {
     case 'temperature':
-      return domains.tempUniform ? UNIFORM_FILL : rampExpression('temp', domains.tempMin, domains.tempMax);
+      return domains.tempUniform ? temperatureUniformColor(domains.tempMin) : rampExpression('temp', domains.tempMin, domains.tempMax);
     case 'exceedance':
-      return domains.exceedUniform ? UNIFORM_FILL : rampExpression('exceed', domains.exceedMin, domains.exceedMax);
+      return domains.exceedUniform ? exceedanceUniformColor(domains.exceedMin) : rampExpression('exceed', domains.exceedMin, domains.exceedMax);
     case 'zones':
       return zoneExpression(zones);
     case 'severity':

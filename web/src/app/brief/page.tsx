@@ -26,7 +26,7 @@ import { PrintButton } from '@/components/PrintButton';
 export const metadata: Metadata = {
   title: 'Printable brief',
   description:
-    'One- to two-page printable planner brief for Central City South, Phoenix: key findings, Heat Zones, Site comparison, context, method and provenance.',
+    'One- to two-page printable planner brief for Central City South, Phoenix: key findings, Heat Zones, Site comparison, method and provenance.',
 };
 
 function displayUrl(url: string): string {
@@ -35,7 +35,7 @@ function displayUrl(url: string): string {
 
 export default function BriefPage() {
   const bundle = loadBundle();
-  const { meta, tiles, zones, sites, reference_points: referencePoints, heat_intelligence: hi, context, methodology } = bundle;
+  const { meta, tiles, zones, sites, reference_points: referencePoints, heat_intelligence: hi, methodology } = bundle;
   const aoi = meta.aoi;
   const studyDateLong = fmtDate(meta.study_date, 'long');
   const studyDateWeekday = fmtDate(meta.study_date, 'weekday');
@@ -46,8 +46,6 @@ export default function BriefPage() {
   const zoneRows = zonesBySeverity(zones);
   const populatedZones = zoneRows.filter(isZonePopulated);
   const zoneMax = methodology.bands[methodology.bands.length - 1]?.max ?? 100;
-
-  const citationNumber = new Map(meta.citations.map((c, i) => [c.id, i + 1]));
 
   const anchorTile = tiles.find((t) => t.id === hi.anchor_tile_id) ?? null;
   const anchorTemp = tempFromF(hi.anchor_snapshot_temp_f, 1);
@@ -376,42 +374,9 @@ export default function BriefPage() {
       </article>
 
       {/* ---------------------------------------------------------- */}
-      {/* Page 2: context, method, limitations, provenance            */}
+      {/* Page 2: method, limitations, provenance                     */}
       {/* ---------------------------------------------------------- */}
-      <article className="brief-sheet brief-sheet--continue brief-page-break" aria-labelledby="bf-why-title">
-        <section className="brief-section" aria-labelledby="bf-why-title">
-          <h2 className="brief-h2" id="bf-why-title">
-            Why this AOI
-          </h2>
-          <p className="brief-p brief-p--tight">
-            These facts frame the AOI. They come from public health, vulnerability and planning sources and are not inputs to
-            the Heat Severity Score, the bands or the Heat Zones.
-          </p>
-          <ul className="brief-why">
-            {context.why_this_aoi.map((item, i) => (
-              <li key={i}>
-                <h4>
-                  {item.title}
-                  {item.citation_ids.length > 0 && (
-                    <sup>
-                      {item.citation_ids.map((cid, j) => {
-                        const n = citationNumber.get(cid);
-                        if (!n) return null;
-                        return (
-                          <span key={cid}>
-                            {j > 0 ? ',' : ''}[{n}]
-                          </span>
-                        );
-                      })}
-                    </sup>
-                  )}
-                </h4>
-                <p>{item.body}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
+      <article className="brief-sheet brief-sheet--continue brief-page-break" aria-labelledby="bf-method">
         <section className="brief-section" aria-labelledby="bf-method">
           <h2 className="brief-h2" id="bf-method">
             Method, limitations and data caveats
