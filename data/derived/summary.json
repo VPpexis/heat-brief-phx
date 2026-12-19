@@ -1,0 +1,227 @@
+{
+  "product": "Heat Brief PHX",
+  "schema_version": "1.0",
+  "generated_at": "2026-12-19T06:28:14Z",
+  "study_date": "2025-09-20",
+  "credits_spent": 54540,
+  "tile_count": 131,
+  "tile_area_km2": 1.319,
+  "snapshot_temp_c_range": [
+    38.81,
+    38.81
+  ],
+  "exceedance_hours_range": [
+    11.0,
+    11.0
+  ],
+  "severity_score_range": [
+    50.0,
+    50.0
+  ],
+  "bands": {
+    "High": 131
+  },
+  "collapsed_features": true,
+  "distinct_clusters": 1,
+  "zones": [
+    {
+      "id": 0,
+      "label": "Hot & Persistent",
+      "tile_count": 131,
+      "mean_severity_score": 50.0
+    },
+    {
+      "id": 1,
+      "label": "Hot & Brief",
+      "tile_count": 0,
+      "mean_severity_score": null
+    },
+    {
+      "id": 2,
+      "label": "Cooler & Persistent",
+      "tile_count": 0,
+      "mean_severity_score": null
+    },
+    {
+      "id": 3,
+      "label": "Cooler & Brief",
+      "tile_count": 0,
+      "mean_severity_score": null
+    }
+  ],
+  "sites": [
+    {
+      "id": "bethune-elementary",
+      "tile_id": "30",
+      "tile_match_method": "nearest_centroid",
+      "tile_match_distance_m": 306.7,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent",
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "env": {
+        "anchor_temperature_c": 38.81,
+        "apparent_temperature_c": 40.1,
+        "wet_bulb_temperature_c": 23.0,
+        "relative_humidity_percent": 25.3,
+        "air_quality_idx": 54.5,
+        "solar_irradiance_ghi_w_m2": 771.89,
+        "elevation_m": 325.0,
+        "timezone": "GMT-7"
+      },
+      "land_cover_buckets": {
+        "impervious_pct": 72.8,
+        "vegetation_pct": 5.2,
+        "bare_pct": 13.2,
+        "water_pct": 0.0,
+        "other_pct": 8.8
+      }
+    },
+    {
+      "id": "matthew-henson-park",
+      "tile_id": "94",
+      "tile_match_method": "point_in_polygon",
+      "tile_match_distance_m": 0.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent",
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "env": {
+        "anchor_temperature_c": 38.81,
+        "apparent_temperature_c": 40.1,
+        "wet_bulb_temperature_c": 23.0,
+        "relative_humidity_percent": 25.3,
+        "air_quality_idx": 54.5,
+        "solar_irradiance_ghi_w_m2": 771.8,
+        "elevation_m": 328.0,
+        "timezone": "GMT-7"
+      },
+      "land_cover_buckets": {
+        "impervious_pct": 42.5,
+        "vegetation_pct": 47.4,
+        "bare_pct": 8.7,
+        "water_pct": 0.0,
+        "other_pct": 1.4
+      }
+    },
+    {
+      "id": "buckeye-central-station",
+      "tile_id": "44",
+      "tile_match_method": "point_in_polygon",
+      "tile_match_distance_m": 0.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent",
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "env": {
+        "anchor_temperature_c": 38.81,
+        "apparent_temperature_c": 39.7,
+        "wet_bulb_temperature_c": 22.7,
+        "relative_humidity_percent": 24.9,
+        "air_quality_idx": 54.5,
+        "solar_irradiance_ghi_w_m2": 771.76,
+        "elevation_m": 330.0,
+        "timezone": "GMT-7"
+      },
+      "land_cover_buckets": null
+    }
+  ],
+  "heat_intelligence": {
+    "anchor": {
+      "tile_id": "0",
+      "lat": 33.433951,
+      "lon": -112.088005,
+      "temp_f": 101.9
+    },
+    "status": "ok",
+    "error": null,
+    "pdf_path": "web/public/downloads/fortyguard-heat-intelligence-report.pdf",
+    "pdf_bytes": 912133
+  },
+  "satellite_images": {
+    "bethune-elementary": {
+      "path": "web/public/data/satellite/bethune-elementary.png",
+      "bytes": 120425,
+      "sha256": "4286f965d4e272d900f3d2e53a1510ac58c45b9943af6aaf400ace20e0a47c62",
+      "dimensions": {
+        "width": 395,
+        "height": 395
+      }
+    },
+    "matthew-henson-park": {
+      "path": "web/public/data/satellite/matthew-henson-park.png",
+      "bytes": 117447,
+      "sha256": "acea3bb412ad91f88c1e64c6e556fad3a78b6cd8c2d9b07f938fc5b6f8fd2a58",
+      "dimensions": {
+        "width": 395,
+        "height": 395
+      }
+    }
+  },
+  "provenance": {
+    "heatmap_snapshot": {
+      "activity_id": "49473a6a-a9a7-4fb3-a8d2-155823791884",
+      "credits": 4220,
+      "fetched_at": "2026-12-19T06:07:02Z"
+    },
+    "heatmap_exceedance": {
+      "activity_id": "d5f3ccc4-5443-4617-bc46-96fc213a27ca",
+      "credits": 4220,
+      "fetched_at": "2026-12-19T06:09:03Z"
+    },
+    "env_params": [
+      {
+        "site_id": "bethune-elementary",
+        "activity_id": "247ff93f-7446-46f7-9ba1-7a38142f3d2c",
+        "credits": 2900,
+        "fetched_at": "2026-12-19T06:10:48Z"
+      },
+      {
+        "site_id": "matthew-henson-park",
+        "activity_id": "027bd971-cec9-4da0-9bd9-139e24ee218e",
+        "credits": 2900,
+        "fetched_at": "2026-12-19T06:18:51Z"
+      },
+      {
+        "site_id": "buckeye-central-station",
+        "activity_id": "c688b2e4-ebc7-46a4-9cf1-fcf7e61b0c9a",
+        "credits": 2900,
+        "fetched_at": "2026-12-19T06:19:01Z"
+      }
+    ],
+    "satellite": [
+      {
+        "site_id": "bethune-elementary",
+        "activity_id": "c5bcc561-3341-41c2-b04a-60daeb20f8a2",
+        "credits": 14400,
+        "fetched_at": "2026-12-19T06:11:31Z"
+      },
+      {
+        "site_id": "matthew-henson-park",
+        "activity_id": "14d5cff8-7ae2-4bbf-ae13-436a23ac710a",
+        "credits": 14400,
+        "fetched_at": "2026-12-19T06:19:11Z"
+      }
+    ],
+    "heat_intelligence": {
+      "activity_id": "a54e16bb-2ce8-4c7a-9682-d7bafef01a2c",
+      "credits": 8600,
+      "fetched_at": "2026-12-19T06:23:43Z"
+    }
+  },
+  "files_written": [
+    "data/derived/heat-brief-phx.json",
+    "web/public/data/heat-brief-phx.json",
+    "web/public/data/satellite/bethune-elementary.png",
+    "web/public/data/satellite/matthew-henson-park.png",
+    "web/public/downloads/fortyguard-heat-intelligence-report.pdf",
+    "data/raw/heat_intelligence/1624c09c082f0e6e1835b97eb2da00ece2ea01ef8bb8a6fa2ad3cccc364a4303.pdf",
+    "data/derived/summary.json"
+  ]
+}

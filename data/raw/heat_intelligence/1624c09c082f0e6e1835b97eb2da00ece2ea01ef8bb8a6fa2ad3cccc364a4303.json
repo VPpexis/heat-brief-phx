@@ -1,0 +1,32 @@
+{
+  "request_key": "1624c09c082f0e6e1835b97eb2da00ece2ea01ef8bb8a6fa2ad3cccc364a4303",
+  "product": "heat_intelligence",
+  "endpoint": "/v1/heat_intelligence",
+  "request_body": {
+    "latitude": 33.433951,
+    "longitude": -112.088005,
+    "temperature": 101.9,
+    "date": "2025-09-20",
+    "analysis": [
+      "environmental",
+      "urban"
+    ]
+  },
+  "activity_id": "a54e16bb-2ce8-4c7a-9682-d7bafef01a2c",
+  "status": "Completed",
+  "submitted_at": "2026-12-19T06:19:13Z",
+  "fetched_at": "2026-12-19T06:23:43Z",
+  "credits": 8600,
+  "response": {
+    "error": false,
+    "status_code": 200,
+    "message": "Completed",
+    "data": {
+      "activity_id": "a54e16bb-2ce8-4c7a-9682-d7bafef01a2c",
+      "status": "Completed",
+      "result": {
+        "download_link": "<redacted:signed-url>"
+      }
+    }
+  }
+}
