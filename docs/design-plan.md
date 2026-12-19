@@ -1,11 +1,11 @@
 # Heat Brief PHX — Design Plan
 
 Owner: frontend + design lead (web/)
-Status: revised plan (v2) — approved for build. Review notes in §3 record what changed from the first draft and why.
+Status: v2.0 multi-year revision — built and verified against the real three-date schema 2.0 bundle. §10 records the v2.0 scope, design decisions, critique and verification; §1–§9 are the v1.0 record and are superseded by §10 where they differ (single Study Date, Why this AOI, school/park/transit roles, Reference Point).
 
 ## 1. Subject grounding
 
-**What this is.** A one-page, static heat decision brief for planners and community heat advocates covering the 1.9 km² Central City South AOI in Phoenix on one Study Date (20 September 2025), 14:00 MST Snapshot, exceedance threshold above 35 °C.
+**What this is.** A one-page, static heat decision brief for planners and community heat advocates covering the ~53 km² Central Phoenix AOI on three Study Dates (20 September 2023, 2024 and 2025; 2025-09-20 is primary), each with a 14:00 MST Snapshot and exceedance threshold above 35 °C.
 
 **What world it lives in.** Not a SaaS analytics dashboard. It belongs to three real visual traditions:
 
@@ -13,9 +13,9 @@ Status: revised plan (v2) — approved for build. Review notes in §3 record wha
 2. **Civic field sheet** — the printed map plate with a cartouche (title block), neatline, legend and key in the margin, prepared by a city heat office for a meeting.
 3. **Phoenix street-grid signage** — Highway Gothic lettering on street signs, bus stops and the new B Line station; a city whose geography is read through its street grid.
 
-**Primary job of the page.** Answer "where is the heat worst, and how do the three Sites compare?" in the first screen (map + cartouche), then let a planner verify the comparison (Sites), the grouping (Heat Zones), the human context (Why this AOI), the vendor narrative (Heat Intelligence Report) and the method (Methodology, limitations, provenance). A second route `/brief` gives a print-ready 1–2 page version for PDF export.
+**Primary job of the page.** Answer "where is the heat worst on this Study Date, how do the three Sites compare, and how does this date differ from the other two?" in the first screen (map + cartouche + Study Date tabs), then let a planner verify the comparison (Sites), the grouping (Heat Zones on the selected date), the vendor narrative (Heat Intelligence Report) and the method (Methodology, limitations, provenance). A second route `/brief` gives a print-ready 2-page version for PDF export.
 
-**Audience and tone.** Planners and advocates read on laptops and phones between meetings; FortyGuard reviewers read for rigor. Copy is plain, active, sentence case, specific. Glossary terms only (Heat Severity Score, Heat Zone, Snapshot, Exceedance, Study Date, AOI, Site, Reference Point, Heat Intelligence Report). No filler, no middle-dot metadata strings, no arrows on buttons.
+**Audience and tone.** Planners and advocates read on laptops and phones between meetings; FortyGuard reviewers read for rigor. Copy is plain, active, sentence case, specific. Glossary terms only (Heat Brief, AOI, Site, Study Date, Snapshot, Exceedance, Heat Severity Score, Heat Severity Band, Heat Zone, Heat Intelligence Report). No filler, no middle-dot metadata strings, no arrows on buttons.
 
 ## 2. Direction: "Midday survey plate"
 
@@ -23,9 +23,9 @@ The map is the hero. The opening screen is a single **field sheet**: a left **ca
 
 **The one bold element.** The thermal map plate — opaque tile fills in a single continuous "desert heat" ramp, a heavy ink AOI boundary, shape-coded pins and labels readable at every width, all framed like an instrument, not a widget. The visual risk is the combination of a cool chalk ground, aubergine ink, hard offset print shadows and tall condensed display numerals. No gradients-as-decoration, no glassmorphism, no floating cards.
 
-**Second, deliberate contrast.** "Why this AOI" sits on a full-bleed dusk-aubergine band. It is the editorial, human context — visually unmistakably *not* scoring data — and it gives the long page one strong change of key.
+**Second, deliberate contrast.** In v1 this was the full-bleed dusk-aubergine "Why this AOI" band. That section was removed by request, so in v2.0 the secondary signature is the **Study Date edition strip** inside the cartouche: three joined ink-bordered tabs carrying tall condensed display years (2023 / 2024 / 2025) over a small "Sep 20" line. Pressing one fills that tab with aubergine ink, re-colours the whole map plate and Heat Zones, and updates the status line; the dusk value survives only as ink and the Heat Intelligence cover strip.
 
-**Shape tells you what kind of place; color tells you how hot.** Role shapes (school = square, park = circle, transit = diamond, reference point = hollow ring) are always ink-on-chalk, never thermal colors. Thermal colors are reserved for heat values on the map, legend, band chips and zone swatches. Land-cover colors are semantic (impervious slate, vegetation green, bare soil tan, water blue) and never overlap with heat semantics.
+**Shape tells you what kind of place; color tells you how hot.** Role glyphs (v2.0: airport = aeroplane, capitol = dome with pediment and columns, amusement park = ferris wheel; reference point = hollow ring, drawn only if a bundle carries Reference Points, which v2.0 does not) are always ink-on-sheet, never thermal colors. Thermal colors are reserved for heat values on the map, legend, band chips and zone swatches. Land-cover colors are semantic (impervious slate, vegetation green, bare soil tan, water blue, other warm grey) and never overlap with heat semantics.
 
 ### Draft plan (v1) → revised plan (v2): review against the brief and generic tells
 
@@ -128,6 +128,8 @@ Skip link; landmarks `header/nav/main/footer`; one `h1`; sections labelled by th
 
 ## 4. Section-by-section notes
 
+> v1.0 record — superseded by §10.2 for v2.0 (three Study Dates, Central Phoenix AOI, new Sites, Why this AOI removed, no Reference Point).
+
 1. **Masthead + hero.** Slim top bar: wordmark and anchor nav (Map, Sites, Heat Zones, Why this AOI, Heat Intelligence Report, Method) + "Printable brief" link to `/brief/`. Cartouche: `h1` "Heat Brief PHX", AOI "Central City South, Phoenix, Arizona", framing sentence written from data (study date, area), four metadata rows (Study Date, Snapshot, Exceedance threshold, AOI area), two download buttons from `meta.links` + text link to `/brief/`. Map key lists the 3 Sites by shape + role + name and the Reference Point as context only.
 2. **Tile map.** As above. Legend per layer: Severity (ramp, 0/25/50/75/100 ticks, four band names under their quarters, note "relative within this AOI and Study Date"); Snapshot temperature (ramp scaled to tile min/max, ticks with °C primary and °F stacked beneath; single flat colour + "38.81 °C (101.86 °F) on every tile" when uniform); Exceedance (ramp 0 → max, ticks in hours; same uniform treatment); Heat Zones (four swatches with labels and tile counts; zones without tiles are muted and read "No tiles", with a foot line explaining that one heat class covered the AOI). A calm info strip above the canvas states when all tiles returned the same heat reading.
 3. **Sites comparison ("How the three Sites compare").** One ledger sheet, three columns in bundle order (school, park, transit), rows aligned by subgrid: role tag + shape, name, address, a data-driven "Outside tile coverage" note when the Site is not inside any returned tile (distance to its nearest tile centroid), "Show on map" button; then Apparent temperature (lead, big display numerals, °C first / °F second, caption "feels-like, combines heat and humidity"), Heat Severity Score (score, band chip, Heat Zone swatch + label), Snapshot temperature, Exceedance, Wet-bulb temperature, Relative humidity, US AQI, Clear-sky solar irradiance (GHI), Elevation, Anchor temperature used for the environmental request. Below, a **land-cover band**: school and park columns carry the square satellite thumbnail (hidden gracefully if the image fails), stacked horizontal bar of the five buckets with value list, raw class note in a `<details>`, and a factual image caption (when year and date are null: "Image year and capture date were not provided, so this image is not dated to the Study Date."; when a year is present: "Image year 2026. Capture date unavailable. Not a Study Date image."). Transit column states plainly that no satellite measurement was purchased for that Site. Reference Point sits as a quiet note beneath: "7th Ave & Buckeye Rd bus hub (…). Shown for context only; not a measured Site. It has no readings in this brief."
@@ -138,6 +140,8 @@ Skip link; landmarks `header/nav/main/footer`; one `h1`; sections labelled by th
 8. **Footer.** Ink band: product name, one-line scope, download links, basemap credit, schema/methodology versions.
 
 ## 5. `/brief` printable route (final layout after print calibration)
+
+> v1.0 record — the v2.0 brief (three-date summary table, 13-request provenance, no citations block, no Why this AOI) is described in §10.4.
 
 Screen: the brief appears as Letter-size sheets on the caliche ground with a small toolbar ("Print or save as PDF", "Back to the full brief"). Print: `@page { size: Letter; margin: 0.5in 0.55in }` gives a 7.4in × 10in content box per page; ink on white, all colors exact (`print-color-adjust: exact`), chrome hidden. The screen preview uses the same type sizes as print (WYSIWYG). On phone screens the multi-column blocks stack and wide tables scroll inside the sheet. Verified with `page.pdf({ format: 'Letter', printBackground: true })` at exactly **2 pages**.
 
@@ -152,6 +156,8 @@ Screen: the brief appears as Letter-size sheets on the caliche ground with a sma
 - Verify: `npm run build` → `web/out/index.html`, `web/out/brief/index.html`, data/download links; static server + Playwright screenshots at 1440, 1024, 390 and 360 px; keyboard pass; console/network error check; basemap-failure fallback check; print-to-PDF of `/brief` with `page.pdf({ format: 'Letter', printBackground: true })` and a page-count check (target 2 pages); contrast script over the token pairs.
 
 ## 7. Assumptions carried into the build (resolved against the real bundle)
+
+> v1.0 record — v2.0 assumptions are in §10.5.
 
 - Tile polygons render as returned (no geometry rewriting); the AOI outline stays on top so the uncovered western edge reads as a coverage gap rather than a map error.
 - PDFs, satellite images and the JSON bundle are produced by the pipeline under `web/public/`; download links come from `meta.links`. At the time of the final build, `web/public/data/heat-brief-phx.json`, both satellite PNGs and the Heat Intelligence Report PDF are present; `web/public/downloads/heat-brief-phx.pdf` is exported later from `/brief` by Playwright (the link is wired to `/downloads/heat-brief-phx.pdf` and currently resolves 404 until that export is copied in).
@@ -179,6 +185,8 @@ Built against the real bundle (131 tiles, uniform heat field, three empty Heat Z
 
 ## 9. Verification log
 
+> v1.0 record — v2.0 verification is in §10.6.
+
 - `npm run build` (Next 16.5.3, Turbopack, static export) — passes; writes `web/out/index.html`, `web/out/brief/index.html`, `out/data/**`, `out/downloads/fortyguard-heat-intelligence-report.pdf`, `out/maplibre/maplibre-gl-worker.mjs`.
 - `npm run typecheck` (`tsc --noEmit`) — clean.
 - Playwright (Chrome channel) against the exported site served by `scripts/serve-out.mjs`: hero, layers, tile hover + pinned readout, Escape, pin → site scroll/focus, `Show on map`, `Show Heat Zones on the map`, tile table, basemap-blocked fallback, reduced-motion — all behave; no console errors (only expected `ERR_ABORTED` for out-of-view tiles during camera moves).
@@ -186,3 +194,86 @@ Built against the real bundle (131 tiles, uniform heat field, three empty Heat Z
 - `/brief/` PDF via `page.pdf({ format: 'Letter', printBackground: true })` — 2 pages, text within margins; verified page count and first/last text positions with pdfjs.
 - Fonts self-hosted via Fontsource (`Big Shoulders Display Variable`, `Overpass Variable`, `Overpass Mono Variable`) — all report loaded; no build-time font fetch.
 - Known outstanding item: `/downloads/heat-brief-phx.pdf` (subject of the "Download brief (PDF)" button) is not yet in `web/public/downloads/` — it is produced by exporting `/brief/` with Playwright and copying the result there; until then that one link returns 404.
+
+## 10. v2.0 multi-year iteration (schema 2.0 — delivered three-date bundle)
+
+Built and verified against the real schema 2.0 bundle: `web/public/data/heat-brief-phx.json` (19.14 MB pretty-printed; ~7.4 MB minified), three observations of 5,135 tiles each, three Sites, three satellite PNGs, `citations: []`, no `context`.
+
+### 10.1 What changed in scope
+
+| v1.0 | v2.0 |
+| --- | --- |
+| Central City South, 1.93 km², one Study Date (2025-09-20), one uniform heat field | Central Phoenix, 52.9 km², three Study Dates (2023/2024/2025, 20 Sep, primary 2025-09-20), every date varied, all four Heat Zones populated on every date |
+| Sites: school, park, transit (transit had no satellite) | Sites: Phoenix Sky Harbor International Airport (airport), Arizona State Capitol (capitol), Enchanted Island Amusement Park (amusement park); `by_date` readings per Site per Study Date; all three satellites delivered (land_cover nullable by contract) |
+| 7 provenance rows | 13 provenance rows (6 heatmaps, 3 env_params, 3 satellites, 1 report) = 85,820 new credits; prior v1 54,540 kept as an archive note; 140,360 total |
+| Why this AOI dusk band with citations | Removed by request; `citations` may be empty and the citations block is hidden when it is |
+| Reference Point shown on map, key and ledger | `reference_points: []`; glyph, key row and ledger note only render when the array is not empty |
+| Single-observation facts (uniform field, zone collapse, coverage gap) | Computed per Study Date: uniform notice, zone-collapse notes, coverage and outside-Site notes run against the selected or primary observation, and are omitted when the data has nothing to report |
+
+### 10.2 Design plan for the new UI pieces
+
+**Study Date edition strip (hero signature).** Inside the cartouche, after the framing sentence and before the metadata list: a small label row ("Study Date" + "Switches the map, Heat Zones and tile readings"), then three joined tabs (`role="group"` labelled by the label). Each tab is a native button with `aria-pressed`, a two-line face — Big Shoulders Display year at 1.75rem over a 0.6875rem "Sep 20" line — and an `aria-label` carrying the full date ("September 20, 2025, primary Study Date"). Layout is a 3-column grid in a 2px ink frame with a hard 3px offset shadow, matching the survey-plate controls; the pressed tab is ink with sheet numerals, hover is caliche, and the focus ring is 3px signal teal offset 2px outside the tab (no `overflow: hidden` on the frame, so the ring is never clipped). Below it a `role="status"` line: "Showing September 20, 2025, the primary Study Date." or "Showing September 20, 2023. Site readings stay on September 20, 2025." — visible context and the polite live announcement in one element. Minimum tab height 58px; three columns fit down to 360px (measured 34–326px inside a 360px viewport). "Sep 20" is deliberately not a middle-dot metadata string.
+
+**Hero metadata** is static and states scope: Study Dates ("Sep 20 in 2023, 2024 and 2025"), Snapshot ("14:00 MST (UTC−7)"), Exceedance threshold ("Above 35 °C (95 °F)"), AOI area ("About 52.90 km²"). The selected date lives in the pressed tab and the status line, so nothing is duplicated.
+
+**Sites ledger** stays anchored to the primary Study Date and says so in the section lede and column notes. Added per-column sub-block "Heat readings by Study Date": a compact 4-column table (Date | Score + band | Snapshot °C | Exceedance h) with the 2025 primary row on a caliche band with an ink edge; `.site-col` subgrid span goes 11 → 12 so all three columns stay row-aligned. Land-cover band renamed "Land cover at the Sites"; copy and per-Site columns are computed (all measured / partial / none). `land_cover: null` renders a hatched column: "No satellite measurement. The satellite land-cover request for this Site did not return usable data for this brief…". Raw satellite classes stay in a `<details>` so open-vocabulary labels (`runway`, `others`) remain inspectable for Sky Harbor, whose buckets are honestly 100% Other.
+
+**Heat Zones** is now a client section (`HeatZonesSection`) reading the selected observation from context. The section head gains a teal-ruled context line naming the selected date and stating that zones and scores are independent per date. Chart, table, computed notes and "Show Heat Zones on the map" all follow the selected date.
+
+**Method / provenance.** Callout, method text and band strip are bundle text and stay. The "What this bundle returned" block is computed for the primary Study Date and hidden when empty (real bundle: empty — full coverage, all Sites inside tiles, no uniform field, no empty zones). Zone tag counts are labelled as primary-date counts. Provenance table lists 13 rows in bundle order (snapshot/exceedance per date, then per-Site env and satellite, then the report) and the footer shows three credit lines: 85,820 in this bundle, 54,540 earlier release (legacy, pipeline archive, not used here), 140,360 total. The citations block and its heading are omitted entirely when `meta.citations` is empty.
+
+**Role glyphs.** One shared source, `lib/glyphs.ts`, feeds both React badges (`PinBadge`) and the MapLibre HTML markers: airport = aeroplane path, capitol = lantern + dome + pediment + four columns + steps, amusement park = ferris wheel (ring, six spokes, hub, A-frame). All draw in `currentColor` inside the existing ink round pin; no thermal colours on pins. Map key simplifies to glyph + short Site name ("Sky Harbor Airport", "State Capitol", "Enchanted Island") because the role is what the glyph encodes.
+
+**Map data updates (no remount).** `MapPlate` reads the selected observation from context. The map is still created once on mount from refs (`tilesRef`, `frameRef`, …). A dedicated effect on `[ready, tiles, frame]` calls `GeoJSONSource.setData()` on the `tiles` source (feature properties id/score/temp/exceed/zone_id/zone_label/band) and on the `aoi` coverage-outline source, updates `maxBounds`, and re-frames only if the coverage bounds key actually changed (all three delivered dates share one 5,135-tile grid, so the camera stays put). The existing paint effect on `[layer, ready, domains, zones]` re-applies `paintForLayer` with a 260 ms fill-colour transition (0 ms under reduced motion). A tile selected on one date is dropped when the tile id is absent from the next observation. This keeps the v1.0.1 layer fixes (outline from returned tile coverage, layer-specific uniform fills) intact for every date.
+
+**Tile data table.** Now lazy and paged: rows render on first open and 200 per page with Previous/Next, "Showing tiles 1–200 of 5,135, hottest first" (`role="status"`) and "Page 1 of 26"; changing Study Date resets to page 1 and scrolls the region to top. The caption names the range and the table still gives every tile's centroid, Snapshot °C/°F, Exceedance, score, band and zone in hottest-first order.
+
+### 10.3 Why the page embeds all three observations
+
+The bundle is still read once at build time and nothing is fetched at runtime: all three observations travel in the page payload so a date switch is a synchronous React commit plus a MapLibre `setData` (measured 36 ms to two frames at 1440px, no long tasks). Trade-off: `index.html` is ~6.1 MB uncompressed (flight payload ~5.5 MB for 15,405 tiles); static hosts serve it compressed, and the same data is already offered as the JSON download. A runtime fetch of `/data/heat-brief-phx.json` was rejected because it would break the "nothing fetched in the browser" property and `HEAT_BRIEF_DATA_PATH` fixture builds.
+
+### 10.4 `/brief` printable route (v2.0)
+
+Page 1 — masthead (title, "Central Phoenix, Phoenix, Arizona", Primary Study Date, All Study Dates, Snapshot, threshold, AOI), "Key findings for the primary Study Date" (bundle-driven: heat range + hottest/coolest zone, Site apparent-temperature range, land-cover contrast; coverage/zone-collapse findings only appear when the data warrants them), "Heat Zones on 20 September 2025", "How the three Sites compare on 20 September 2025" with a new "Score on each Study Date" row (three stacked year lines per Site), the Heat Intelligence Report block and the page footer.
+
+Page 2 — "Three Study Dates at a glance" (Study Date + short date + "(primary)", Tiles, Heat Severity Score range with bands present, Snapshot temperature range °C + °F, Exceedance range with "tile range"/"same on every tile", Heat Zones with tiles + "all populated"/"single heat class"/"N empty"; note that scores are independent per date), "Method, limitations and data caveats" (callout, 3-column method flow, 3-column Limitations and Data caveats), and "Provenance" with the 13 rows split 7/6 across two side-by-side tables, credits total 85,820 and a paragraph noting the earlier release's 54,540 and 140,360 total. Citations are omitted when empty; the h2 drops "and citations" accordingly. Site land-cover cells read "No satellite measurement" for a null `land_cover`, and the footnote's land-cover and Reference Point sentences are assembled from the data. Verified 2 Letter pages with `page.pdf`.
+
+### 10.5 Critique pass — what changed after looking at real-data screenshots
+
+1. **Zone bars were invisible.** With real values the chart showed empty tracks with a 2px tick: `.bar-fill` is a `<span>` inside a blockified `<span>` track, so `width`/`height` were ignored (an inherited v1 defect the uniform v1 data had hidden). Fixed with `display: block` on `.bar-fill`; bars now fill (90.4 / 68.6 / 39.2 / 24.7 on 2025).
+2. **5,135-row tile table stalled the page.** The first implementation rendered every row on open: 865 ms to open, DOM 988 → 47,201 elements, and a date switch with the table open took ~800 ms. Replaced with lazy render + 200-row pages: open ~160 ms, DOM ~2.8k, Next page ~67 ms, date switch with table open ~119 ms. The text equivalent stays complete and honest because the range text and caption name the displayed rows.
+3. **Airport land cover reads 100% Other.** Sky Harbor's segmentation returned only `runway` (21.69%) and `others` (78.31%), both outside the fixed buckets. The bar/legend show Other 100.0% with zero elsewhere, the raw-class list exposes `runway`/`others`, limitation 8 explains the counting rule, and the brief's land-cover finding now says "Sky Harbor Airport has every mapped satellite class in 'other'" instead of "0.0% impervious with 0.0% vegetation".
+4. **Narrow temperature spreads on a full ramp.** Real Snapshot spreads are 0.34–0.90 °C; the ramp still spans each date's min–max (per the scoring design) and ticks show real °C/°F. Legend foot notes now say the ramp spans only that Study Date's tile range so a small numerical spread fills the full colours.
+5. **Dead CSS removed.** All `.why-band`, `.why-grid`, `.why-item`, `.cite-ref*`, `.why-foot`, `.brief-why*`, `.zone-axis` and `.about-band` rules (including responsive references) were deleted rather than left unused.
+6. **Stale copy swept.** Rendered page text (home + brief) contains none of: Central City South, Bethune, Henson, Buckeye, school, transit, Why this AOI, Reference Point (and the bundle contains none of the first six). Hero, ledes, metadata, footer, provenance, method notes and brief speak in AOI/Site/Study Date terms with values computed from the bundle. `shortSiteName` shortens the three long Site names for pins and keys only; full names stay in the ledger and brief.
+7. **Nothing added for decoration.** No new shadows, gradients, cards or section numbers were introduced; the date strip reuses the existing control border, hard-offset shadow, ink/caliche/sheet palette and teal focus ring.
+
+### 10.6 Verification log (v2.0, real bundle)
+
+- `npm ci` in `web/` — clean install (59 packages). `npm run typecheck` — clean. `npm run build` (Next 16.5.3, Turbopack, static export) — passes; `/`, `/brief`, `/icon.svg` prerendered; `out/data/heat-brief-phx.json` 18.7 MB, `out/index.html` ~6.1 MB.
+- Negative validation: building against the v1 bundle fails the build loudly (`[heat-brief] Invalid bundle at …: missing key "observations"` or the schema 2.x message), and a malformed `{ "meta": {} }` fails with `missing key "observations"`.
+- Playwright (Chrome via `playwright-core`, static `serve-out.mjs` on :4173, 1440×1000) — 76/76 scripted checks passed:
+  - Default state is 2025 primary (`aria-pressed` on the 2025 tab, status line, map key = 3 Sites, hero metadata).
+  - Switching 2023 → 2024 → 2025 updates: pressed tab, status line, map region label, legend title/ticks, zone legend, zone chart aria-label, zone table rows, section context line, tile table summary. Canvas screenshots hash differently across all three dates on all four layers (severity, temperature, exceedance, Heat Zones) and across all four layers on every date; 4 of the 12 canvas captures were also inspected visually (2023 severity, 2025 temperature, 2025 zones, and the populated zone bars/legend in the zone section).
+  - Tile table: lazy (200 rows), first 2023 row = tile 1924 (75.5, Extreme, Hot & Persistent); Next = tiles 201–400 (Page 2 of 26); date switch to 2025 keeps the table open, resets to page 1 with tile 84 first; scroller capped at 416px.
+  - "Show Heat Zones on the map" switches to the zones layer and scrolls the plate to y≈81; Site pin click selects the column, scrolls it to y≈88 and focuses it; "Show on map" re-selects the pin and returns to the plate at y≈88.
+  - Fresh load: first Tab lands on the visible skip link (top 10px); Tab reaches a date tab in 8 steps with a 3px solid teal `:focus-visible` ring; Enter on the 2024 tab selects it and updates the `role="status"` line.
+  - Copy: zero occurrences of Central City South, Bethune, Henson, Buckeye, Why this AOI, school, transit, Reference Point in rendered text. Provenance = 13 rows with labels Snapshot/Exceedance heatmap × 3 dates, Environmental parameters × 3, Satellite land cover × 3, Heat Intelligence Report; footer totals 85,820 / 54,540 / 140,360; no citations heading; Heat Intelligence anchored at Tile 84, primary 2025-09-20.
+  - Responsive: no horizontal overflow at 1440, 1280, 1024, 820, 390, 360 on `/`; date tabs stay inside the viewport at every width (360: tabs 34–326px, map 374px tall; 390: tabs 34–356px, map 406px). `/brief` no overflow at 1440 and 390. No console errors, page errors or failed requests at any width.
+  - Reduced motion (`reducedMotion: 'reduce'`): layer and date switches still change the canvas with 0-duration transitions; no errors.
+  - Performance (headless Chrome, 1440px, three runs): load → map ready ~1.4–1.8 s; date switch commit 32–37 ms to two frames, 0 long tasks; layer switch 12–15 ms; open paged tile table ~160–175 ms (DOM 988 → 2,793); Next page 67–130 ms; date switch with table open ~120–130 ms.
+- `/brief/`: 2 Letter pages via `page.pdf({ format: 'Letter', printBackground: true, preferCSSPageSize: true })` (570,085 bytes), confirmed with pdfjs-dist (612×792 pt; page 2 starts at "Three Study Dates at a glance" and ends with the provenance totals + "Page 2 of 2"). PDF text contains the 3-year ranges (5,135 tiles each date; score 0.6–75.5 / 1.2–79.1 / 15.4–96.0), 13 provenance requests, 85,820 / 54,540 / 140,360, and no stale names. Mobile 390 screenshot stacks cleanly with in-sheet horizontal scrolling for wide tables.
+- Desktop screenshots inspected visually: hero 1440 (real 2025 severity field + date strip), Sites ledger 1440 with real metrics, by-date tables and satellite panels, Heat Zones 1440 (filled bars + real table values), Heat Intelligence 1440, Method/provenance 1440, Brief page 1–2 at 1440, hero at 390 and 360, Sites and map key at 390, map layers (2023 severity, 2025 temperature, 2025 zones). Screenshots (temp, not committed): `C:\Users\vpp50\AppData\Local\Temp\heat-brief-v2-fixture\shots\` — `v2-1440-hero.png`, `v2-1440-sites.png`, `v2-1440-zones.png`, `v2-1440-hi.png`, `v2-1440-method.png`, `v2-1440-full.png`, `v2-1280-hero.png`, `v2-1024-hero.png`, `v2-820-hero.png`, `v2-360-hero.png`, `v2-360-hero-2023.png`, `v2-360-sites.png`, `v2-360-zones.png`, `v2-390-hero.png`, `v2-390-hero-2023.png`, `v2-390-sites.png`, `v2-390-zones.png`, `v2-map-<year>-<layer>.png` (12), `v2-brief-1440-full.png`, `v2-brief-390-full.png`, `v2-brief.pdf`. (`home-1440-*.png` in the same temp folder are from the earlier synthetic-fixture development pass and are not real-data evidence.)
+
+### 10.7 Skills consulted
+
+- `frontend-design` (local skill): kept the Midday survey plate system; the date strip reuses existing ink/caliche/sheet tokens, Big Shoulders numerals and hard offset shadows instead of introducing cards, gradients or numbered eyebrows; critique pass driven by screenshots (§10.5) with restraint (one new signature element, dead CSS removed).
+- `find-skills` queries via `npx skills find`: "multi-series time selector accessible tabs" (no relevant skill matched); "WCAG tabs accessibility" → `vercel-labs/agent-skills@web-design-guidelines` (999.8K installs; used as a checklist reference for focus, live regions and touch targets); "maplibre geojson source update" → `maplibre/maplibre-agent-skills@maplibre-tile-sources` (1.5K installs, official MapLibre repo) and its related `maplibre-source-wiring`: adopted the guidance to keep the GeoJSON source instance and update it (`setData`) instead of recreating the map or layers. `promoteId`/feature-state was not needed because layer filtering uses feature properties. No skill was installed and no dependency added.
+
+### 10.8 Remaining items / assumptions
+
+- `web/public/downloads/heat-brief-phx.pdf` in this worktree is still the v1 export (567 KB, 16:17). The v2 PDF exported and verified here sits at `C:\Users\vpp50\AppData\Local\Temp\heat-brief-v2-fixture\shots\v2-brief.pdf`; the orchestrator should export `/brief/` after the final build and copy it to `web/public/downloads/heat-brief-phx.pdf` (frontend does not write `web/public/**`).
+- Uniform-field and empty-zone / unmeasured-Site paths are not exercised by the delivered bundle (all dates vary, all zones populated, all three satellites succeeded, all Sites inside tiles). They remain implemented and were exercised earlier with a synthetic schema 2.0 fixture (7.77 MB, 5,376 tiles/date, one Site with `land_cover: null`, 2 satellite provenance rows) during development; the notes, uniform fills and "No satellite measurement" column rendered and the build warned about the 14,400-credit satellite gap.
+- `meta.provenance` credits are summed and compared with `meta.credits_spent`; mismatches warn (not fail) to stay tolerant of partial satellite failures.
+- Duplicate geometry across the three dates accounts for roughly two-thirds of the page payload; if initial HTML weight becomes a concern, a build-time "shared geometry" client payload is the next optimisation (not needed for correctness).
+- The sticky-header overlap visible in some element screenshots is a Playwright element-capture artifact (the sticky header stays painted while the section is scrolled under it); page screenshots and scroll positions confirm real layout is unaffected.

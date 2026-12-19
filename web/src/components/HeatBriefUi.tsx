@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { LayerKey } from '@/lib/scales';
+import type { Observation, StudyDateOption } from '@/lib/types';
 
 /** Imperative map actions that other sections can trigger (Show on map, Fit AOI). */
 export interface MapApi {
@@ -12,6 +13,17 @@ export interface MapApi {
 interface UiState {
   layer: LayerKey;
   setLayer(layer: LayerKey): void;
+  /** Every Study Date in the bundle, ascending. */
+  dates: StudyDateOption[];
+  /** Selected Study Date (ISO yyyy-mm-dd). Starts on the primary / latest date. */
+  studyDate: string;
+  setStudyDate(iso: string): void;
+  /** Primary / latest Study Date (ISO). */
+  primaryDate: string;
+  /** Scores, bands, tiles and Heat Zones for the selected Study Date. */
+  observation: Observation;
+  /** Observation for the primary Study Date. */
+  primaryObservation: Observation;
   /** Site highlighted in the ledger and on the map pin. */
   selectedSiteId: string | null;
   registerMapApi(api: MapApi | null): void;
@@ -38,10 +50,34 @@ function scrollToElement(el: HTMLElement | null) {
   el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
 }
 
-export function HeatBriefProvider({ children }: { children: ReactNode }) {
+export interface HeatBriefProviderProps {
+  dates: StudyDateOption[];
+  primaryDate: string;
+  observations: Observation[];
+  children: ReactNode;
+}
+
+export function HeatBriefProvider({ dates, primaryDate, observations, children }: HeatBriefProviderProps) {
   const [layer, setLayer] = useState<LayerKey>('severity');
+  const [studyDate, setStudyDateState] = useState(primaryDate);
   const [selectedSiteId, setSelectedSiteId] = useState<string | null>(null);
   const apiRef = useRef<MapApi | null>(null);
+
+  const primaryObservation = useMemo(
+    () => observations.find((o) => o.study_date === primaryDate) ?? observations[observations.length - 1],
+    [observations, primaryDate],
+  );
+  const observation = useMemo(
+    () => observations.find((o) => o.study_date === studyDate) ?? primaryObservation,
+    [observations, studyDate, primaryObservation],
+  );
+
+  const setStudyDate = useCallback(
+    (iso: string) => {
+      if (dates.some((d) => d.iso === iso)) setStudyDateState(iso);
+    },
+    [dates],
+  );
 
   const registerMapApi = useCallback((api: MapApi | null) => {
     apiRef.current = api;
@@ -70,8 +106,35 @@ export function HeatBriefProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<UiState>(
-    () => ({ layer, setLayer, selectedSiteId, registerMapApi, selectSiteFromMap, showSiteOnMap, showLayerOnMap }),
-    [layer, selectedSiteId, registerMapApi, selectSiteFromMap, showSiteOnMap, showLayerOnMap],
+    () => ({
+      layer,
+      setLayer,
+      dates,
+      studyDate,
+      setStudyDate,
+      primaryDate,
+      observation,
+      primaryObservation,
+      selectedSiteId,
+      registerMapApi,
+      selectSiteFromMap,
+      showSiteOnMap,
+      showLayerOnMap,
+    }),
+    [
+      layer,
+      dates,
+      studyDate,
+      setStudyDate,
+      primaryDate,
+      observation,
+      primaryObservation,
+      selectedSiteId,
+      registerMapApi,
+      selectSiteFromMap,
+      showSiteOnMap,
+      showLayerOnMap,
+    ],
   );
 
   return <UiContext.Provider value={value}>{children}</UiContext.Provider>;
