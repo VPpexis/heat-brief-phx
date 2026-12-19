@@ -1,0 +1,27 @@
+{
+  "name": "heat-brief-phx-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static planner-facing heat decision brief for Central City South, Phoenix (Heat Brief PHX).",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "preview": "node scripts/serve-out.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/big-shoulders-display": "5.3.1",
+    "@fontsource-variable/overpass": "5.3.1",
+    "@fontsource-variable/overpass-mono": "5.3.1",
+    "maplibre-gl": "6.23.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}
