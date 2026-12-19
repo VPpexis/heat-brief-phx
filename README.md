@@ -152,4 +152,3 @@ Then re-run `npm run build` in `web/` so the PDF is copied into `web/out/downloa
 - Heat Zones: KMeans (k=4) on standardized Snapshot temperature and Exceedance, per Study Date; centroid-ranked labels; all four zones populated on all three dates.
 - Units: raw API values stored as returned (°C); interface shows **°C first with °F secondary**.
 - No external “Why this AOI” context or citations are used in v2 (`citations: []`; the UI hides the citations block when empty).
-- The legacy v1 demo video is refreshed for v2 alongside this release.
