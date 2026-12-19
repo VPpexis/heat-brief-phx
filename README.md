@@ -20,7 +20,6 @@ The brief covers:
 - **Interactive map** — 100 m AOI tiles with four layers: Heat Severity Score (default), Snapshot temperature, Exceedance hours, and Heat Zones; AOI outline, three Site pins, and one Reference Point; clickable tile readouts and an accessible tile data table.
 - **How the three Sites compare** — Bethune Elementary (school), Matthew Henson Park / Vernell Coleman Recreation Center (park), and Buckeye/Central Ave station (transit): apparent temperature, wet-bulb temperature, relative humidity, US AQI, clear-sky solar irradiance, elevation, tile severity/band/zone, and satellite land-cover context for the school and park.
 - **Heat Zones** — four KMeans clusters labelled deterministically from cluster centroids, with tile counts, mean Heat Severity Score, mean Snapshot temperature, mean Exceedance hours, and an honest empty-state for zones with no tiles.
-- **Why this AOI** — sourced, caveated context separate from computed scores.
 - **Heat Intelligence Report** — download link and anchor metadata; narrative context only, never a scoring input.
 - **Methodology, limitations, and provenance** — score definition, bands, zone method, units and rounding, scope, limitations, data caveats, full activity/cost ledger, and citations.
 - **Downloads** — 2-page PDF brief and the complete normalized/scored JSON bundle.
@@ -81,7 +80,7 @@ Direction: **“Midday survey plate”** — a field-sheet cartouche joined to a
 - Basemap: keyless Esri World Light Gray Base raster tiles, with attribution and a plain-background fallback if tiles fail. Heat layers, pins, and controls are local; no FortyGuard calls happen in the browser.
 - Accessibility: semantic landmarks, keyboard-operable layer buttons and pins, visible focus, reduced-motion support, accessible tile data table, contrast-checked tokens, and responsive layout down to 360 px.
 
-More screenshots: [`docs/screenshots/`](docs/screenshots/): desktop full page, mobile hero, Heat Zones layer, Why this AOI, and the two-page PDF brief.
+More screenshots: [`docs/screenshots/`](docs/screenshots/): desktop hero, desktop full page, mobile hero, Heat Zones layer, and the PDF brief page 1.
 
 ## Repository layout
 
@@ -150,4 +149,4 @@ Then re-run `npm run build` in `web/` so the PDF is copied into `web/out/downloa
 - Score: relative 0–100 equal-weight mean of average-rank percentiles on Snapshot temperature and Exceedance; bands Low <25, Moderate 25–<50, High 50–<75, Extreme ≥75. Exposure only — not vulnerability or health risk; comparable only within this AOI and Study Date.
 - Heat Zones: KMeans (k=4) on standardized Snapshot temperature and Exceedance; collapsed to one populated cluster in this dataset.
 - Units: raw API values are stored as returned (°C); the interface shows **°C first with °F secondary**.
-- Why this AOI context (narrative only, with caveats and citations on the site): Maricopa County MCDPH 2025 Heat-Related Deaths Report (ZIP 85007 place-of-injury count of 26, includes downtown-west/Capitol and unhoused residents — not a neighborhood death rate); CDC/ATSDR SVI 2022 and ADHS AZSVI core-tract vulnerability; City of Phoenix *Shade Phoenix Plan* (2025) canopy findings; Valley Metro South Central Extension / City of Phoenix South Central TOD (new Buckeye/Central Ave B Line station, opened June 7, 2025).
+- Citations listed in the methodology (context only, not scoring inputs): Maricopa County MCDPH 2025 Heat-Related Deaths Report (ZIP 85007 place-of-injury count of 26, includes downtown-west/Capitol and unhoused residents — not a neighborhood death rate); CDC/ATSDR SVI 2022 and ADHS AZSVI core-tract vulnerability; City of Phoenix *Shade Phoenix Plan* (2025) canopy findings; Valley Metro South Central Extension / City of Phoenix South Central TOD (new Buckeye/Central Ave B Line station, opened June 7, 2025).
