@@ -45,7 +45,7 @@ function zoneColorForZone(zone: Zone, zones: Zone[]): string {
 
 export default function Page() {
   const bundle = loadBundle();
-  const { meta, tiles, zones, sites, reference_points: referencePoints, heat_intelligence: hi, context, methodology } = bundle;
+  const { meta, tiles, zones, sites, reference_points: referencePoints, heat_intelligence: hi, methodology } = bundle;
   const aoi = meta.aoi;
   const thresholdC = meta.exceedance_threshold_c;
   const thresholdF = cToF(thresholdC);
@@ -63,8 +63,6 @@ export default function Page() {
   const zoneChartLabel = `Horizontal bar chart of mean Heat Severity Score by Heat Zone on a 0 to ${zoneMax} scale: ${zoneRows
     .map((z) => (isZonePopulated(z) ? `${z.label} ${score(z.mean_severity_score as number)}` : `${z.label} no tiles`))
     .join('; ')}.`;
-
-  const citationNumber = new Map(meta.citations.map((c, i) => [c.id, i + 1]));
 
   const anchorTile = tiles.find((t) => t.id === hi.anchor_tile_id) ?? null;
   const anchorTemp = tempFromF(hi.anchor_snapshot_temp_f, 1);
@@ -309,53 +307,6 @@ export default function Page() {
                 </tbody>
               </table>
             </div>
-          </div>
-        </section>
-
-        {/* ------------------------------------------------------------ */}
-        {/* Why this AOI (editorial context band)                         */}
-        {/* ------------------------------------------------------------ */}
-        <section className="why-band" id="why-aoi" aria-labelledby="why-title">
-          <div className="wrap">
-            <div className="section-head">
-              <h2 className="section-title" id="why-title">
-                Why this AOI
-              </h2>
-              <p className="section-lede">
-                Four facts frame why Central City South is the focus of this brief. They come from public health, vulnerability
-                and planning sources. None of them is an input to the Heat Severity Score, the bands or the Heat Zones.
-              </p>
-            </div>
-            <ul className="why-grid">
-              {context.why_this_aoi.map((item, i) => (
-                <li className="why-item" key={i}>
-                  <h3>{item.title}</h3>
-                  <p>
-                    {item.body}
-                    {item.citation_ids.length > 0 && (
-                      <span className="cite-refs">
-                        {item.citation_ids.map((cid, j) => {
-                          const n = citationNumber.get(cid);
-                          if (!n) return null;
-                          const cite = meta.citations[n - 1];
-                          return (
-                            <span key={cid}>
-                              {j > 0 ? ', ' : ''}
-                              <a className="cite-ref" href={`#cite-${cid}`} aria-label={`Citation ${n}: ${cite.label}`}>
-                                [{n}]
-                              </a>
-                            </span>
-                          );
-                        })}
-                      </span>
-                    )}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            <p className="why-foot">
-              Citation numbers jump to the full list under <a href="#citations">Citations</a> in the methodology.
-            </p>
           </div>
         </section>
 
