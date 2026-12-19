@@ -1,0 +1,4 @@
+# Heat Brief PHX pipeline dependencies (Python 3.11+; everything else is stdlib).
+# Verified with Python 3.14.4, numpy 2.5.0, scikit-learn 1.9.0.
+numpy>=2.0
+scikit-learn>=1.5
