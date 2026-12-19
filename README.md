@@ -1,108 +1,110 @@
 # Heat Brief PHX
 
-A planner-facing heat decision brief for **Central City South, Phoenix, Arizona** — built from cached FortyGuard heat, environmental, and land-cover data for **Study Date 2025-09-20**. The site is a fully static Next.js export: visitors spend **zero credits**, and the FortyGuard API key never reaches the browser or the repository.
+A planner-facing heat decision brief for **Central Phoenix, Arizona** — comparing three annual snapshots (**20 September 2023, 2024, and 2025**, 14:00 MST) across Phoenix Sky Harbor International Airport, the Arizona State Capitol, and Enchanted Island Amusement Park at Encanto Park. The site is a fully static Next.js export: visitors spend **zero credits**, and the FortyGuard API key never reaches the browser or the repository.
 
 - **Live site:** https://heat-brief-phx.vercel.app
 - **Printable PDF:** https://heat-brief-phx.vercel.app/downloads/heat-brief-phx.pdf
 - **Downloadable JSON bundle:** https://heat-brief-phx.vercel.app/data/heat-brief-phx.json
 - **GitHub repo:** https://github.com/VPpexis/heat-brief-phx
-- **Demo video (2:46, 1440×900):** [`docs/demo/heat-brief-phx-demo.mp4`](docs/demo/heat-brief-phx-demo.mp4) · [demo script](docs/demo/DEMO_SCRIPT.md)
+- **Demo video:** [`docs/demo/heat-brief-phx-demo.mp4`](docs/demo/heat-brief-phx-demo.mp4) · [demo script](docs/demo/DEMO_SCRIPT.md)
 - **Printable brief route:** https://heat-brief-phx.vercel.app/brief/
 
 ![Heat Brief PHX desktop hero](docs/screenshots/01-hero-desktop.png)
 
 ## What the brief answers
 
-For planners and community heat advocates working in Central City South: **where was heat most severe across the AOI on the Study Date, and how do the three Sites inside it compare?**
+For planners and community heat advocates: **where was heat most severe across Central Phoenix on each Study Date, how does it vary year to year, and how do the three Sites compare?**
 
-The brief covers:
+- **Multi-year map** — switch **2023 / 2024 / 2025** (20 September, 14:00 MST) from the Study Date selector in the hero. Each date has 5,135 100 m tiles and four layers: **Heat Severity Score** (default), **Snapshot temperature**, **Exceedance hours**, and **Heat Zones**. The map, legible legends, uniform/variation notices, tile readout/table, zone chart/table, and findings all follow the selected date. The map outline traces the exact returned tile coverage, and the camera re-frames only when coverage geometry changes.
+- **How the three Sites compare** — anchored to the primary date (2025-09-20):
+  - **Phoenix Sky Harbor International Airport** (Airport)
+  - **Arizona State Capitol** (Capitol)
+  - **Enchanted Island Amusement Park** (Amusement park)
+  - Apparent temperature, wet-bulb, relative humidity, US AQI, clear-sky solar irradiance, elevation, 2025 Heat Severity Score/band/Heat Zone, and each Site's readings across all three Study Dates.
+  - Satellite land-cover context for all three Sites (all three satellite requests succeeded), with raw class labels exposed and unavailable capture dates stated as null.
+- **Heat Zones** — four KMeans clusters per date (computed independently), labeled from cluster centroids (Hot & Persistent, Hot & Brief, Cooler & Persistent, Cooler & Brief); table + horizontal bar chart of mean Heat Severity Score by zone, following the selected date.
+- **Heat Intelligence Report** — FortyGuard vendor PDF (23 pages) anchored at the highest-severity 2025 tile; narrative context only.
+- **Methodology, limitations & provenance** — score/band definitions, per-date relative caveat, units (°C first, °F secondary), limitations/data caveats, full 13-request credit ledger, and hidden-when-empty citations.
+- **Downloads** — 2-page Letter PDF brief and full normalized/scored JSON bundle. The `/brief/` web view is print-optimized and includes a three-year comparison block.
+- **No “Why this AOI” section** (removed by request).
 
-- **Interactive map** — 100 m AOI tiles with four layers: Heat Severity Score (default), Snapshot temperature, Exceedance hours, and Heat Zones; AOI outline, three Site pins, and one Reference Point; clickable tile readouts and an accessible tile data table.
-- **How the three Sites compare** — Bethune Elementary (school), Matthew Henson Park / Vernell Coleman Recreation Center (park), and Buckeye/Central Ave station (transit): apparent temperature, wet-bulb temperature, relative humidity, US AQI, clear-sky solar irradiance, elevation, tile severity/band/zone, and satellite land-cover context for the school and park.
-- **Heat Zones** — four KMeans clusters labelled deterministically from cluster centroids, with tile counts, mean Heat Severity Score, mean Snapshot temperature, mean Exceedance hours, and an honest empty-state for zones with no tiles.
-- **Heat Intelligence Report** — download link and anchor metadata; narrative context only, never a scoring input.
-- **Methodology, limitations, and provenance** — score definition, bands, zone method, units and rounding, scope, limitations, data caveats, full activity/cost ledger, and citations.
-- **Downloads** — 2-page PDF brief and the complete normalized/scored JSON bundle.
+## What the data actually returned
 
-## What the API actually returned
+Every approved request completed. Each Study Date was scored independently (percentile ranks + KMeans within that date's tiles), so scores are comparable only within the same AOI and Study Date.
 
-The pipeline requested only the approved 8 paid activities. The heatmaps returned a **uniform coarse catalog cell** across the AOI, so the brief reports it plainly instead of inventing spatial variation:
+| Study Date | Tiles | Snapshot °C | Exceedance h (>35 °C) | Severity range | Bands Low / Moderate / High / Extreme | Zone tile counts (H&P / H&B / C&P / C&B) |
+| --- | ---: | --- | --- | --- | --- | --- |
+| 2023-09-20 | 5,135 | 36.14–36.77 | 5–6 | 0.6–75.5 | 118 / 2,423 / 2,485 / 109 | 1,476 / 2,700 / 841 / 118 |
+| 2024-09-20 | 5,135 | 34.95–35.29 | 1–4 | 1.2–79.1 | 819 / 1,355 / 2,547 / 414 | 2,577 / 1,700 / 620 / 238 |
+| 2025-09-20 | 5,135 | 37.93–38.83 | 9–11 | 15.4–96.0 | 801 / 1,961 / 1,577 / 796 | 797 / 966 / 944 / 2,428 |
 
-- **131 tiles** returned, covering **~1.33 km² (~69%)** of the ~1.93 km² AOI. The western edge is not covered by returned tiles; **Bethune Elementary** falls outside returned tile coverage and is matched to the nearest tile centroid (tile `30`, ~307 m fallback). Park and transit Sites are inside returned tiles.
-- **Snapshot temperature:** `38.81 °C` (`101.86 °F`) on every returned tile (API returned `average_temperature` for the 14:00 single-hour request).
-- **Exceedance:** `11.0 h` strictly above `35 °C` on every returned tile.
-- **Heat Severity Score:** every tile is `50.0` — band **High**.
-- **Heat Zones:** KMeans collapsed to **one populated zone** (`Hot & Persistent`, 131 tiles); the other three zones have 0 tiles and render as “No tiles” / `—`.
-- **Sites (environmental parameters):**
+Returned tile coverage is ~50.96 km² of the ~52.9 km² AOI; all Sites fall inside returned tiles on every date.
 
-  | Site | Role | Apparent °C / °F | Wet-bulb °C | RH % | US AQI | GHI W/m² | Elevation m |
-  | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-  | Bethune Elementary | School | 40.1 / 104.2 | 23.0 | 25.3 | 54.5 | 771.89 | 325 |
-  | Matthew Henson Park / Vernell Coleman Rec Center | Park | 40.1 / 104.2 | 23.0 | 25.3 | 54.5 | 771.8 | 328 |
-  | Buckeye/Central Ave station (B Line) | Transit | 39.7 / 103.5 | 22.7 | 24.9 | 54.5 | 771.76 | 330 |
+### Sites — primary Study Date 2025-09-20
 
-  Each `env_params` request was anchored to the Snapshot temperature of its containing tile (`38.81 °C`), so site point cards are consistent with the mapped field. `heat_index_celsius` is excluded from headline cards and scores because the API applies the supplied anchor temperature across all 24 hours (documented caveat).
+| Site | Role | 2025 score / band / zone | Snapshot °C | Exceedance h | Apparent °C | Wet-bulb °C | RH % | AQI | GHI W/m² | Elev. m |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Phoenix Sky Harbor International Airport | Airport | 38.1 Moderate / Cooler & Persistent | 38.25 | 10 | 39.7 | 22.7 | 24.9 | 54.5 | 771.31 | 342 |
+| Arizona State Capitol | Capitol | 95.0 Extreme / Hot & Persistent | 38.82 | 11 | 40.1 | 23.0 | 25.3 | 54.5 | 771.81 | 335 |
+| Enchanted Island Amusement Park | Amusement park | 51.5 High / Cooler & Brief | 38.72 | 9 | 39.3 | 22.5 | 24.6 | 54.5 | 771.47 | 334 |
 
-- **Satellite land cover (school + park only; transit has no paid satellite measurement):**
-  - Bethune Elementary: 72.8% impervious, 5.2% vegetation, 13.2% bare, 0% water, 8.8% other.
-  - Matthew Henson Park: 42.5% impervious, 47.4% vegetation, 8.7% bare, 0% water, 1.4% other (includes an open-vocabulary `sky` label).
-  - Both responses reported `image_year: null` and `image_date: null`; the brief states that capture dates were unavailable.
-- **Heat Intelligence Report:** 23-page vendor PDF (912,133 bytes) generated at the highest-severity tile centroid (tile `0`, `33.433951, -112.088005`, anchor temperature `101.9 °F`, analyses `environmental` + `urban`), saved as a downloadable PDF and used as narrative context only.
-
-This is the real API output for the approved calls. No additional exploratory or paid calls were made beyond the **54,540-credit** cap. If you want spatial contrast in a later iteration, a follow-up fetch (e.g. finer granularity or another date) needs a new budget approval.
+- Env params anchors come from each Site's containing 2025 tile (`38.25`, `38.82`, `38.72 °C`). `heat_index_celsius` is excluded from headline cards/scores because the API applies the supplied anchor temperature across all 24 hours.
+- **Land cover (all 3 satellites succeeded; capture dates null):**
+  - **Phoenix Sky Harbor International Airport:** raw classes `runway` 21.69% + `others` 78.31%. `runway` is outside the fixed bucket vocabulary, so buckets are **Other 100%** (impervious/vegetation/bare/water 0); the raw classes and a limitation explain this honestly. Original image 91,729 B.
+  - **Arizona State Capitol:** impervious 88.7%, vegetation 8.4%, bare 2.7%, other 0.2%. Image 94,220 B.
+  - **Enchanted Island Amusement Park:** vegetation 65.2%, impervious 33.2%, other 1.6%. Image 127,098 B.
+- **Heat Intelligence Report:** tile **84** (score 96.0 Extreme, 38.83 °C, 11 h, Hot & Persistent) at `33.429677, -112.081845`; request temperature 101.9 °F; PDF 795,644 B, 23 pages.
 
 ## Credits and provenance
 
-All 8 paid activities completed (`Completed`), totaling exactly **54,540 credits**:
+New v2 requests: **13 paid activities, exactly 85,820 credits** (approved new spend, under the 100,000 cap). Prior v1 cache: 54,540 credits kept in `data/raw/` for audit (not used by the v2 bundle). **Cumulative project spend: 140,360 credits.**
 
-| Product | Activity ID | Credits |
+| Product | Detail | Credits |
 | --- | --- | ---: |
-| Heatmap — Snapshot (`tcm`, 14:00, 100 m) | `49473a6a-a9a7-4fb3-a8d2-155823791884` | 4,220 |
-| Heatmap — Exceedance (`> 35 °C`, full day, 100 m) | `d5f3ccc4-5443-4617-bc46-96fc213a27ca` | 4,220 |
-| Environmental parameters — Bethune Elementary | `247ff93f-7446-46f7-9ba1-7a38142f3d2c` | 2,900 |
-| Environmental parameters — Matthew Henson Park | `027bd971-cec9-4da0-9bd9-139e24ee218e` | 2,900 |
-| Environmental parameters — Buckeye/Central Ave station | `c688b2e4-ebc7-46a4-9cf1-fcf7e61b0c9a` | 2,900 |
-| Satellite segmentation — Bethune Elementary | `c5bcc561-3341-41c2-b04a-60daeb20f8a2` | 14,400 |
-| Satellite segmentation — Matthew Henson Park | `14d5cff8-7ae2-4bbf-ae13-436a23ac710a` | 14,400 |
-| Heat Intelligence Report | `a54e16bb-2ce8-4c7a-9682-d7bafef01a2c` | 8,600 |
-| **Total** | | **54,540** |
+| Heatmaps — Snapshot + Exceedance | 3 dates × 2 calls × 4,220 | 25,320 |
+| Environmental parameters | 3 Sites × 2,900 | 8,700 |
+| Satellite segmentation | 3 Sites × 14,400 | 43,200 |
+| Heat Intelligence Report | 1 × 8,600 | 8,600 |
+| **v2 total** | **13 completed activities** | **85,820** |
 
-- Cache-first: every request is keyed by a canonical SHA-256 request hash and stored under `data/raw/`. Re-running the pipeline reuses cached responses and makes **zero paid calls**.
-- Raw responses, fetched metadata, normalized bundle, satellite PNGs, and the vendor PDF are committed; the API key is not. The key is read only from `FORTYGUARD_API_KEY` or a local file path outside the repo (`FORTYGUARD_API_KEY_FILE`).
-- Full pipeline details, exit codes, and resilience notes: [`pipeline/README.md`](pipeline/README.md).
+- Every activity ID, fetched timestamp, and credit cost is in the bundle `meta.provenance` and shown in the site's provenance table. Raw responses and the vendor PDF are committed under `data/raw/`.
+- Cache-first: canonical SHA-256 request keys per `(endpoint, body)`. Re-running the pipeline reuses committed responses and makes **zero paid calls**.
+- The API key is never stored in the repo, bundle, cache, logs, or client; it is read from `FORTYGUARD_API_KEY` or a local file path via `FORTYGUARD_API_KEY_FILE`.
+- Legacy v1 raw responses for Central City South (`bethune-elementary`, `matthew-henson-park`, `buckeye-central-station`) remain in `data/raw/` as audit history but are no longer referenced by the bundle or frontend.
 
 ## Design
 
-Direction: **“Midday survey plate”** — a field-sheet cartouche joined to a large thermal map plate, grounded in thermal survey imagery, printed civic map sheets, and Phoenix street-signage typography. Big Shoulders Display, Overpass, and Overpass Mono (self-hosted via Fontsource); caliche/sheet/aubergine palette with an ember accent and a shared 8-stop thermal ramp. The map is the hero; the interface avoids generic dashboard/card grids and uses one bold element with disciplined support.
+Direction: **“Midday survey plate”** — a field-sheet cartouche joined to a large thermal map plate, grounded in thermal survey imagery, printed civic map sheets, and Phoenix street-signage typography. Big Shoulders Display, Overpass, and Overpass Mono (self-hosted via Fontsource); caliche/sheet/aubergine palette with an ember accent and shared 8-stop thermal ramp. The new date selector is an edition-tab strip inside the cartouche using the same tokens and hard-offset shadows.
 
-- Design plan, revision review, and screenshot critique log: [`docs/design-plan.md`](docs/design-plan.md)
-- Frontend notes and commands: [`web/README.md`](web/README.md)
-- Basemap: keyless Esri World Light Gray Base raster tiles, with attribution and a plain-background fallback if tiles fail. Heat layers, pins, and controls are local; no FortyGuard calls happen in the browser.
-- Accessibility: semantic landmarks, keyboard-operable layer buttons and pins, visible focus, reduced-motion support, accessible tile data table, contrast-checked tokens, and responsive layout down to 360 px.
+- Design plan, revision notes, and v2 critique: [`docs/design-plan.md`](docs/design-plan.md)
+- Frontend notes: [`web/README.md`](web/README.md)
+- Map: MapLibre GL JS 6.23, Esri World Light Gray Base raster tiles (keyless, CORS enabled) with attribution and plain-background fallback; local GeoJSON heat layers only; MapLibre worker self-hosted.
+- Accessibility: keyboard-operable date tabs/layers/pins, visible focus, `aria-pressed`, status announcements for date changes, reduced-motion support, paged tile data table (200 rows/page), contrast-checked tokens, responsive down to 360 px.
+- The 5,135 tiles per date are embedded so switching dates is instant and the static bundle remains fully self-contained.
 
-More screenshots: [`docs/screenshots/`](docs/screenshots/): desktop hero, desktop full page, mobile hero, Heat Zones layer, and the PDF brief page 1.
+More screenshots: [`docs/screenshots/`](docs/screenshots/): desktop hero, desktop full page, mobile hero, Sites comparison, Heat Zones, 2023 view, and printable brief.
 
 ## Repository layout
 
 ```
 .
-├── GLOSSARY.md                 # Shared domain language (Heat Brief, AOI, Site, Heat Severity Score, Heat Zone, ...)
+├── GLOSSARY.md                 # Domain language (v2: Central Phoenix AOI, Sites, Study Dates, ...)
 ├── README.md
 ├── docs/
 │   ├── adr/0001-cache-first-static-architecture.md
-│   ├── data-contract.md        # Pipeline <-> frontend JSON contract
-│   ├── design-plan.md          # Frontend design plan, revisions, critique
+│   ├── data-contract.md        # Pipeline <-> frontend JSON contract (schema 2.0)
+│   ├── design-plan.md          # Frontend design plan, revisions, v2 critique
 │   ├── demo/
 │   │   ├── DEMO_SCRIPT.md
 │   │   └── heat-brief-phx-demo.mp4
 │   └── screenshots/
-├── pipeline/                   # Python: cache-first fetch, derive, export, tests
+├── pipeline/                   # Python: cache-first fetch, derive, export, tests (40 tests)
 ├── data/
-│   ├── raw/                    # 8 cached FortyGuard responses + vendor PDF
-│   └── derived/                # heat-brief-phx.json, summary.json
+│   ├── raw/                    # Cached FortyGuard responses (v2 + legacy v1) + vendor PDFs
+│   └── derived/                # heat-brief-phx.json (schema 2.0), summary.json
 └── web/                        # Next.js App Router static export + MapLibre site
-    ├── public/data/            # Served bundle, satellite PNGs
-    ├── public/downloads/       # Generated PDF brief + vendor report
+    ├── public/data/            # Served bundle, 3 satellite PNGs
+    ├── public/downloads/       # Generated 2-page PDF brief + vendor report
     ├── public/maplibre/        # MapLibre worker asset
     └── src/
 ```
@@ -112,9 +114,9 @@ More screenshots: [`docs/screenshots/`](docs/screenshots/): desktop hero, deskto
 Requirements: Python 3.14 with `numpy` and `scikit-learn`; Node 24 + npm.
 
 ```powershell
-# 1) Pipeline — cache-only (no key, no paid calls)
+# 1) Pipeline — cache-only (no key, zero paid calls)
 python -m unittest discover -s pipeline -p "test_*.py"
-python pipeline/run.py
+python pipeline/run.py --offline
 
 # Only if you intentionally change a request (cache miss = paid API call):
 # $env:FORTYGUARD_API_KEY_FILE = "<local file outside the repo>"
@@ -139,14 +141,15 @@ Then re-run `npm run build` in `web/` so the PDF is copied into `web/out/downloa
 
 - Vercel project: `vppexis-projects/heat-brief-phx` → https://heat-brief-phx.vercel.app
 - Root Directory: `web` · Framework: Next.js · Build: `npm run build` · Output: `out`
-- To redeploy with the Vercel CLI from `web/`: `vercel --prod`
+- Redeploy with Vercel CLI from `web/`: `vercel --prod`
 
 ## Decisions and data notes
 
 - Architecture decision: [`docs/adr/0001-cache-first-static-architecture.md`](docs/adr/0001-cache-first-static-architecture.md)
 - Domain language: [`GLOSSARY.md`](GLOSSARY.md)
 - Data interface and fixed rules: [`docs/data-contract.md`](docs/data-contract.md)
-- Score: relative 0–100 equal-weight mean of average-rank percentiles on Snapshot temperature and Exceedance; bands Low <25, Moderate 25–<50, High 50–<75, Extreme ≥75. Exposure only — not vulnerability or health risk; comparable only within this AOI and Study Date.
-- Heat Zones: KMeans (k=4) on standardized Snapshot temperature and Exceedance; collapsed to one populated cluster in this dataset.
-- Units: raw API values are stored as returned (°C); the interface shows **°C first with °F secondary**.
-- Citations listed in the methodology (context only, not scoring inputs): Maricopa County MCDPH 2025 Heat-Related Deaths Report (ZIP 85007 place-of-injury count of 26, includes downtown-west/Capitol and unhoused residents — not a neighborhood death rate); CDC/ATSDR SVI 2022 and ADHS AZSVI core-tract vulnerability; City of Phoenix *Shade Phoenix Plan* (2025) canopy findings; Valley Metro South Central Extension / City of Phoenix South Central TOD (new Buckeye/Central Ave B Line station, opened June 7, 2025).
+- Heat Severity Score: per Study Date, relative 0–100 equal-weight mean of average-rank percentiles on Snapshot temperature and Exceedance; bands Low <25, Moderate 25–<50, High 50–<75, Extreme ≥75. Exposure only — not vulnerability or health risk; not comparable across dates or neighborhoods.
+- Heat Zones: KMeans (k=4) on standardized Snapshot temperature and Exceedance, per Study Date; centroid-ranked labels; all four zones populated on all three dates.
+- Units: raw API values stored as returned (°C); interface shows **°C first with °F secondary**.
+- No external “Why this AOI” context or citations are used in v2 (`citations: []`; the UI hides the citations block when empty).
+- The legacy v1 demo video is refreshed for v2 alongside this release.
