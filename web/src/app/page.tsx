@@ -4,16 +4,16 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { MapPlate } from '@/components/MapPlate';
 import { SiteLedger } from '@/components/SiteLedger';
-import { ZoneShowButton } from '@/components/ZoneShowButton';
-import { bandColor, isZonePopulated, linearTicks, rampColor, zoneColor, zonesBySeverity, zonesInLegendOrder } from '@/lib/scales';
-import { fieldNotes, summarizeField } from '@/lib/findings';
+import { HeatZonesSection } from '@/components/HeatZonesSection';
+import { StudyDateSelector } from '@/components/StudyDateSelector';
+import { bandColor, rampColor, zoneColor, zonesInLegendOrder } from '@/lib/scales';
+import { fieldNotes, primaryObservation } from '@/lib/findings';
 import {
   bandRange,
   cToF,
   fmtDate,
   fmtInt,
   fmtTimestampUtc,
-  hours,
   km2,
   latLon,
   listSentence,
@@ -22,9 +22,10 @@ import {
   score,
   sentenceCase,
   shortSiteName,
+  studyDatesLine,
   tempFromF,
 } from '@/lib/format';
-import type { Meta, Zone } from '@/lib/types';
+import type { Meta, StudyDateOption } from '@/lib/types';
 
 function displayUrl(url: string): string {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -38,31 +39,42 @@ function latNorth(value: number): string {
   return `${Math.abs(value).toFixed(4)}° N`;
 }
 
-function zoneColorForZone(zone: Zone, zones: Zone[]): string {
-  const idx = zones.findIndex((z) => z.id === zone.id);
-  return zoneColor(zone.label, idx === -1 ? 0 : idx);
-}
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
 export default function Page() {
   const bundle = loadBundle();
-  const { meta, tiles, zones, sites, reference_points: referencePoints, heat_intelligence: hi, methodology } = bundle;
+  const { meta, sites, reference_points: referencePoints, heat_intelligence: hi, methodology, observations } = bundle;
   const aoi = meta.aoi;
+  const primaryDate = meta.study_date;
+  const primaryObs = primaryObservation(bundle);
+  const tiles = primaryObs.tiles;
+  const zones = primaryObs.zones;
   const thresholdC = meta.exceedance_threshold_c;
   const thresholdF = cToF(thresholdC);
-  const studyDateLong = fmtDate(meta.study_date, 'long');
-  const studyDateWeekday = fmtDate(meta.study_date, 'weekday');
+  const studyDateLong = fmtDate(primaryDate, 'long');
   const snapshot = `${meta.snapshot_time_local} ${meta.timezone_label}`;
 
-  const field = summarizeField(tiles, zones);
-  const notes = fieldNotes(bundle);
-  const zoneNotes = notes.filter((n) => n.id === 'uniform' || n.id === 'zones');
+  const dateOptions: StudyDateOption[] = observations.map((o) => ({
+    iso: o.study_date,
+    label: o.label,
+    primary: o.study_date === primaryDate,
+  }));
+  const dateCount = dateOptions.length;
+  const countWord = NUMBER_WORDS[dateCount] ?? String(dateCount);
+  const siteWord = NUMBER_WORDS[sites.length] ?? String(sites.length);
+  const datesLine = studyDatesLine(dateOptions);
+  const lede =
+    dateCount === 1
+      ? `Where was heat most severe in ${aoi.name} on ${studyDateLong}, and how do the ${siteWord} Sites compare? This brief maps the ${snapshot} Snapshot and the hours each tile stayed above ${num(thresholdC, 0)} °C (${num(thresholdF, 0)} °F), so planners can aim shade, cooling and outreach where the afternoon heat is worst.`
+      : `Where was heat most severe in ${aoi.name} on ${studyDateLong}, and how do the ${siteWord} Sites compare? This brief maps the ${snapshot} Snapshot on ${countWord} Study Dates (${datesLine}) and counts the hours each tile stayed above ${num(thresholdC, 0)} °C (${num(thresholdF, 0)} °F). Switch the Study Date to compare years; each date is scored only against its own tiles.`;
 
-  const zoneRows = zonesBySeverity(zones);
-  const zoneTicks = linearTicks(0, methodology.bands[methodology.bands.length - 1]?.max ?? 100, 5);
-  const zoneMax = zoneTicks[zoneTicks.length - 1] || 100;
-  const zoneChartLabel = `Horizontal bar chart of mean Heat Severity Score by Heat Zone on a 0 to ${zoneMax} scale: ${zoneRows
-    .map((z) => (isZonePopulated(z) ? `${z.label} ${score(z.mean_severity_score as number)}` : `${z.label} no tiles`))
-    .join('; ')}.`;
+  const notes = fieldNotes({ aoi, sites, tiles, zones, studyDate: primaryDate });
+
+  const zoneRows = zonesInLegendOrder(zones);
+  const zoneColorForZone = (id: number, label: string) => {
+    const idx = zones.findIndex((z) => z.id === id);
+    return zoneColor(label, idx === -1 ? 0 : idx);
+  };
 
   const anchorTile = tiles.find((t) => t.id === hi.anchor_tile_id) ?? null;
   const anchorTemp = tempFromF(hi.anchor_snapshot_temp_f, 1);
@@ -70,17 +82,24 @@ export default function Page() {
   const stripColor = anchorTile ? rampColor(anchorTile.severity_score / 100) : '#D0432B';
 
   const prov = meta.provenance;
-  const siteName = (id: string) => shortSiteName(sites.find((s) => s.id === id)?.name ?? id);
+  const siteNameById = (id: string) => shortSiteName(sites.find((s) => s.id === id)?.name ?? id);
   const provRows = [
-    { label: 'Heatmap: Snapshot temperature', activityId: prov.heatmap_snapshot.activity_id, credits: prov.heatmap_snapshot.credits, fetchedAt: prov.heatmap_snapshot.fetched_at },
-    { label: 'Heatmap: Exceedance hours', activityId: prov.heatmap_exceedance.activity_id, credits: prov.heatmap_exceedance.credits, fetchedAt: prov.heatmap_exceedance.fetched_at },
-    ...prov.env_params.map((p) => ({ label: `Environmental parameters: ${siteName(p.site_id)}`, activityId: p.activity_id, credits: p.credits, fetchedAt: p.fetched_at })),
-    ...prov.satellite.map((p) => ({ label: `Satellite land cover: ${siteName(p.site_id)}`, activityId: p.activity_id, credits: p.credits, fetchedAt: p.fetched_at })),
+    ...prov.heatmaps.flatMap((h) => {
+      const day = fmtDate(h.study_date, 'short');
+      return [
+        { label: `Snapshot heatmap: ${day}`, activityId: h.snapshot.activity_id, credits: h.snapshot.credits, fetchedAt: h.snapshot.fetched_at },
+        { label: `Exceedance heatmap: ${day}`, activityId: h.exceedance.activity_id, credits: h.exceedance.credits, fetchedAt: h.exceedance.fetched_at },
+      ];
+    }),
+    ...prov.env_params.map((p) => ({ label: `Environmental parameters: ${siteNameById(p.site_id)}`, activityId: p.activity_id, credits: p.credits, fetchedAt: p.fetched_at })),
+    ...prov.satellite.map((p) => ({ label: `Satellite land cover: ${siteNameById(p.site_id)}`, activityId: p.activity_id, credits: p.credits, fetchedAt: p.fetched_at })),
     { label: 'Heat Intelligence Report', activityId: prov.heat_intelligence.activity_id, credits: prov.heat_intelligence.credits, fetchedAt: prov.heat_intelligence.fetched_at },
   ];
+  const hasPrior = typeof meta.prior_credits_spent === 'number';
+  const hasTotal = typeof meta.total_credits_spent === 'number';
 
   return (
-    <HeatBriefProvider>
+    <HeatBriefProvider dates={dateOptions} primaryDate={primaryDate} observations={observations}>
       <a className="skip-link" href="#main">
         Skip to main content
       </a>
@@ -99,14 +118,13 @@ export default function Page() {
               <p className="hero-aoi">
                 {aoi.name}, {aoi.place}
               </p>
-              <p className="hero-lede">
-                Where was heat most severe in {aoi.name} on {studyDateLong}, and how do three Sites inside it compare? This
-                brief maps the {snapshot} Snapshot and the hours each tile stayed above {num(thresholdC, 0)} °C (
-                {num(thresholdF, 0)} °F), so planners can aim shade, cooling and outreach where the afternoon heat is worst.
-              </p>
+              <p className="hero-lede">{lede}</p>
+
+              <StudyDateSelector />
+
               <dl className="hero-meta">
-                <dt>Study Date</dt>
-                <dd>{studyDateWeekday}</dd>
+                <dt>Study Dates</dt>
+                <dd>{datesLine}</dd>
                 <dt>Snapshot</dt>
                 <dd>{snapshot}</dd>
                 <dt>Exceedance threshold</dt>
@@ -128,13 +146,13 @@ export default function Page() {
                 </a>
               </div>
               <p className="hero-note">
-                Both files are precomputed for this AOI and Study Date. This page makes no live FortyGuard calls.
+                Downloads and the printable brief are precomputed for this AOI and{' '}
+                {dateCount === 1 ? 'its Study Date' : `all ${countWord} Study Dates`}. This page makes no live FortyGuard
+                calls.
               </p>
             </div>
 
             <MapPlate
-              tiles={tiles}
-              zones={zones}
               aoi={aoi}
               sites={sites}
               referencePoints={referencePoints}
@@ -143,175 +161,44 @@ export default function Page() {
               exceedanceDirection={meta.exceedance_direction}
               snapshotTimeLocal={meta.snapshot_time_local}
               timezoneLabel={meta.timezone_label}
-              studyDateLabel={fmtDate(meta.study_date, 'short')}
             />
           </div>
         </section>
 
         {/* ------------------------------------------------------------ */}
-        {/* Sites comparison                                              */}
+        {/* Sites comparison (primary Study Date)                         */}
         {/* ------------------------------------------------------------ */}
         <section className="section wrap" id="sites" aria-labelledby="sites-title">
           <div className="section-head">
             <h2 className="section-title" id="sites-title">
-              How the three Sites compare
+              How the {siteWord} Sites compare
             </h2>
             <p className="section-lede">
-              Each Site takes its heat readings from the tile that contains it. Apparent temperature is the lead comfort
-              reading; Heat Severity Score and Heat Zone place the Site among every tile in this AOI. Select a pin on the map
-              to jump to a Site, or use Show on map to find it on the plate.
+              Site readings, apparent temperature and land cover are anchored to the primary Study Date,{' '}
+              {studyDateLong}. Each Site takes its heat readings from the tile that contains it; Heat Severity Score and
+              Heat Zone place it among every tile in this AOI on that date. The small table in each column shows how the same
+              Site&apos;s tile scored on every Study Date in this brief. Select a pin on the map to jump to a Site, or use
+              Show on map to find it on the plate.
             </p>
           </div>
           <SiteLedger
             sites={sites}
-            tiles={tiles}
-            zones={zones}
             referencePoints={referencePoints}
             bands={methodology.bands}
             thresholdC={thresholdC}
             exceedanceDirection={meta.exceedance_direction}
             snapshotTimeLocal={meta.snapshot_time_local}
-            studyDateIso={meta.study_date}
+            dates={dateOptions}
           />
         </section>
 
         {/* ------------------------------------------------------------ */}
-        {/* Heat Zones                                                    */}
+        {/* Heat Zones (selected Study Date)                              */}
         {/* ------------------------------------------------------------ */}
-        <section className="section wrap" id="zones" aria-labelledby="zones-title">
-          <div className="section-head">
-            <h2 className="section-title" id="zones-title">
-              Heat Zones
-            </h2>
-            <p className="section-lede">
-              Heat Zones group tiles that share similar Snapshot temperature and Exceedance. The two warmer groups are Hot and
-              the two cooler groups Cooler; within each pair, the group with more Exceedance hours is Persistent and the other
-              is Brief. The same four colours appear in the Heat Zones layer on the map.
-            </p>
-          </div>
-
-          {zoneNotes.length > 0 && (
-            <div className="data-note" role="note">
-              {zoneNotes.map((n) => (
-                <p key={n.id}>
-                  <strong>{n.title}.</strong> {n.body}
-                </p>
-              ))}
-            </div>
-          )}
-
-          <div className="zones-layout">
-            <figure className="zone-chart" aria-labelledby="zone-chart-title">
-              <figcaption id="zone-chart-title">Mean Heat Severity Score by Heat Zone</figcaption>
-              <div className="bars" role="img" aria-label={zoneChartLabel}>
-                {zoneRows.map((z) => {
-                  const populated = isZonePopulated(z);
-                  const color = zoneColorForZone(z, zones);
-                  const value = populated ? Math.max(0, Math.min(zoneMax, z.mean_severity_score as number)) : 0;
-                  return (
-                    <div className={`bar-row${populated ? '' : ' bar-row--empty'}`} key={z.id}>
-                      <span className="bar-label">
-                        <span className="zone-swatch" style={{ background: color }} aria-hidden="true" />
-                        {z.label}
-                      </span>
-                      {populated ? (
-                        <>
-                          <span className="bar-track">
-                            <span className="bar-fill" style={{ width: `${(value / zoneMax) * 100}%`, background: color }} />
-                          </span>
-                          <span className="bar-val">{score(z.mean_severity_score as number)}</span>
-                        </>
-                      ) : (
-                        <span className="bar-empty">No tiles in this zone</span>
-                      )}
-                    </div>
-                  );
-                })}
-                <div className="bar-row bar-row--axis" aria-hidden="true">
-                  <span />
-                  <span className="bar-axis">
-                    {zoneTicks.map((t) => (
-                      <span key={t}>{num(t, 0)}</span>
-                    ))}
-                  </span>
-                  <span />
-                </div>
-              </div>
-              <p className="chart-note">
-                Bars share a 0–{zoneMax} scale. Mean Heat Severity Score averages the tiles in each zone; scores are relative
-                to this AOI and Study Date.
-              </p>
-              <ZoneShowButton />
-            </figure>
-
-            <div className="table-scroll" tabIndex={0} role="region" aria-label="Heat Zone summary table, scroll to see all columns">
-              <table className="data-table zone-table">
-                <caption className="sr-only">
-                  Heat Zone summary: tile count, mean Heat Severity Score, mean Snapshot temperature in Celsius and Fahrenheit,
-                  mean Exceedance hours, and score range for each Heat Zone. Zones without tiles show no values.
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Heat Zone</th>
-                    <th scope="col" className="num">
-                      Tiles
-                    </th>
-                    <th scope="col" className="num">
-                      Mean Heat Severity Score
-                    </th>
-                    <th scope="col" className="num">
-                      Mean Snapshot temperature
-                    </th>
-                    <th scope="col" className="num">
-                      Mean Exceedance
-                    </th>
-                    <th scope="col" className="num">
-                      Score range
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {zoneRows.map((z) => {
-                    const populated = isZonePopulated(z);
-                    return (
-                      <tr key={z.id} className={populated ? undefined : 'is-empty'}>
-                        <th scope="row">
-                          <span className="zone-inline">
-                            <span className="zone-swatch" style={{ background: zoneColorForZone(z, zones) }} aria-hidden="true" />
-                            {z.label}
-                          </span>
-                        </th>
-                        <td className="num">{fmtInt(z.tile_count)}</td>
-                        <td className="num">{populated ? score(z.mean_severity_score as number) : '—'}</td>
-                        <td className="num">
-                          {populated && z.mean_snapshot_temp_c !== null ? (
-                            <>
-                              <span className="cell-main">{num(z.mean_snapshot_temp_c, 1)} °C</span>
-                              <span className="cell-sub">{num(cToF(z.mean_snapshot_temp_c), 1)} °F</span>
-                            </>
-                          ) : (
-                            '—'
-                          )}
-                        </td>
-                        <td className="num">
-                          {populated && z.mean_exceedance_hours !== null ? hours(z.mean_exceedance_hours) : '—'}
-                        </td>
-                        <td className="num">
-                          {populated && z.min_severity_score !== null && z.max_severity_score !== null
-                            ? `${score(z.min_severity_score)}–${score(z.max_severity_score)}`
-                            : '—'}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
+        <HeatZonesSection aoi={aoi} sites={sites} bands={methodology.bands} />
 
         {/* ------------------------------------------------------------ */}
-        {/* Heat Intelligence Report                                      */}
+        {/* Heat Intelligence Report (primary Study Date)                 */}
         {/* ------------------------------------------------------------ */}
         <section className="section wrap" id="heat-intelligence-report" aria-labelledby="hi-title">
           <div className="hi-layout">
@@ -323,9 +210,9 @@ export default function Page() {
                 <span className="tag">Narrative context only</span>
               </p>
               <p className="section-lede">
-                FortyGuard generated a separate Heat Intelligence Report anchored at the highest-scoring tile in this AOI. It
-                is background narrative: not an input to the Heat Severity Score, the bands or the Heat Zones, and none of its
-                numbers change the rankings in this brief.
+                FortyGuard generated a separate Heat Intelligence Report anchored at the highest-scoring tile on the
+                primary Study Date, {studyDateLong}. It is background narrative: not an input to the Heat Severity Score,
+                the bands or the Heat Zones, and none of its numbers change the rankings in this brief.
               </p>
               <dl className="hi-facts">
                 <dt>Anchor tile</dt>
@@ -334,7 +221,7 @@ export default function Page() {
                   {anchorTile && (
                     <span className="hi-fact-sub">
                       Heat Severity Score {score(anchorTile.severity_score)}, {anchorTile.severity_band} band, Heat Zone{' '}
-                      {anchorTile.zone_label}
+                      {anchorTile.zone_label} on {fmtDate(primaryDate, 'short')}
                     </span>
                   )}
                 </dd>
@@ -370,7 +257,8 @@ export default function Page() {
                 <h3 className="hi-card__title">{hi.title}</h3>
                 <p className="hi-card__meta">
                   Vendor PDF anchored at {latLon(hi.anchor_coordinates.lat, hi.anchor_coordinates.lon)}, the highest-scoring
-                  tile on the Study Date. The top strip shows that tile&apos;s position on the Heat Severity Score ramp.
+                  tile of the primary Study Date ({fmtDate(primaryDate, 'short')}). The top strip shows that tile&apos;s
+                  position on the Heat Severity Score ramp.
                 </p>
                 <a className="btn btn--primary" href={hi.pdf_url} target="_blank" rel="noreferrer">
                   Download the Heat Intelligence Report (PDF)
@@ -397,15 +285,16 @@ export default function Page() {
 
           <div className="callout" role="note">
             <p>
-              <strong>Read the score as relative.</strong> Heat Severity Score compares tiles within this AOI on this Study Date
-              only. It measures heat exposure (Snapshot temperature and Exceedance) and never vulnerability, health risk or who
+              <strong>Read the score as relative.</strong> Heat Severity Score compares tiles within this AOI and one
+              Study Date only; each of the {plural(dateCount, 'Study Date')} is scored separately against its own tiles.
+              It measures heat exposure (Snapshot temperature and Exceedance) and never vulnerability, health risk or who
               lives on a tile.
             </p>
           </div>
 
           {notes.length > 0 && (
             <div className="method-notes">
-              <h3 className="sub-title">What this bundle returned</h3>
+              <h3 className="sub-title">What the primary Study Date returned ({fmtDate(primaryDate, 'short')})</h3>
               <ul className="plain-list">
                 {notes.map((n) => (
                   <li key={n.id}>
@@ -436,15 +325,19 @@ export default function Page() {
               <div className="method-block">
                 <h3 className="sub-title">Heat Zones</h3>
                 <p>{methodology.zones}</p>
-                <ul className="zone-tags" aria-label="Heat Zone labels">
-                  {zonesInLegendOrder(zones).map((z) => (
+                <ul className="zone-tags" aria-label={`Heat Zone labels and tile counts on ${fmtDate(primaryDate, 'long')}`}>
+                  {zoneRows.map((z) => (
                     <li className="zone-tag" key={z.id}>
-                      <span className="zone-swatch" style={{ background: zoneColorForZone(z, zones) }} aria-hidden="true" />
+                      <span className="zone-swatch" style={{ background: zoneColorForZone(z.id, z.label) }} aria-hidden="true" />
                       {z.label}
                       <span className="zone-tag-count">{z.tile_count === 0 ? 'no tiles' : plural(z.tile_count, 'tile')}</span>
                     </li>
                   ))}
                 </ul>
+                <p className="zone-tags-note">
+                  Tile counts shown are for the primary Study Date, {fmtDate(primaryDate, 'short')}; each Study Date has its
+                  own zone counts.
+                </p>
               </div>
               <div className="method-block">
                 <h3 className="sub-title">Units and rounding</h3>
@@ -487,10 +380,21 @@ export default function Page() {
           <div className="provenance">
             <h3 className="sub-title">Provenance</h3>
             <p className="provenance-lede">
-              Every heat reading in this brief was requested once from the FortyGuard API and cached for this static site.
-              Credits spent: <strong>{fmtInt(meta.credits_spent)}</strong> across {provRows.length} requests. No FortyGuard
-              calls run when you open the page, and no API key ships with it. Study Date {studyDateLong}; source: FortyGuard
-              API.
+              Every reading in this brief is precomputed from {provRows.length} FortyGuard API requests: Snapshot and
+              Exceedance heatmaps for each Study Date, environmental parameters for each Site, satellite land cover, and the
+              Heat Intelligence Report. Credits spent: <strong>{fmtInt(meta.credits_spent)}</strong> in this bundle
+              {hasPrior ? (
+                <>
+                  , plus {fmtInt(meta.prior_credits_spent as number)} spent on the superseded earlier release (kept in the
+                  pipeline archive and not used here)
+                  {hasTotal ? (
+                    <>
+                      , for <strong>{fmtInt(meta.total_credits_spent as number)}</strong> in total
+                    </>
+                  ) : null}
+                </>
+              ) : null}
+              . No FortyGuard calls run when you open the page, and no API key ships with it. Source: FortyGuard API.
             </p>
             <div
               className="table-scroll"
@@ -524,29 +428,49 @@ export default function Page() {
                 </tbody>
                 <tfoot>
                   <tr>
-                    <th scope="row">Total credits spent</th>
+                    <th scope="row">Credits in this bundle ({provRows.length} requests)</th>
                     <td />
                     <td className="num">{fmtInt(meta.credits_spent)}</td>
                     <td />
                   </tr>
+                  {hasPrior && (
+                    <tr>
+                      <th scope="row">Earlier release (legacy, kept in the pipeline archive; not used here)</th>
+                      <td />
+                      <td className="num">{fmtInt(meta.prior_credits_spent as number)}</td>
+                      <td />
+                    </tr>
+                  )}
+                  {hasTotal && (
+                    <tr>
+                      <th scope="row">Total including the earlier release</th>
+                      <td />
+                      <td className="num">{fmtInt(meta.total_credits_spent as number)}</td>
+                      <td />
+                    </tr>
+                  )}
                 </tfoot>
               </table>
             </div>
 
-            <h3 className="sub-title" id="citations">
-              Citations
-            </h3>
-            <ol className="citations">
-              {meta.citations.map((c) => (
-                <li key={c.id} id={`cite-${c.id}`}>
-                  <span className="cite-label">{c.label}.</span>{' '}
-                  <a className="cite-url" href={c.url} target="_blank" rel="noreferrer">
-                    {displayUrl(c.url)}
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
+            {meta.citations.length > 0 && (
+              <>
+                <h3 className="sub-title" id="citations">
+                  Citations
+                </h3>
+                <ol className="citations">
+                  {meta.citations.map((c) => (
+                    <li key={c.id} id={`cite-${c.id}`}>
+                      <span className="cite-label">{c.label}.</span>{' '}
+                      <a className="cite-url" href={c.url} target="_blank" rel="noreferrer">
+                        {displayUrl(c.url)}
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
           </div>
         </section>
       </main>

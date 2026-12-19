@@ -131,9 +131,55 @@ export function plural(count: number, one: string, many = `${one}s`): string {
   return `${fmtInt(count)} ${count === 1 ? one : many}`;
 }
 
-/** "Matthew Henson Park" from "Matthew Henson Park / Vernell Coleman Recreation Center". */
+/** "Sep 20" — the day/month line on a Study Date tab. */
+export function fmtDayMonth(iso: string): string {
+  const d = parseIsoDate(iso);
+  if (!d) return iso;
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(d);
+}
+
+/** "A, B and C" (or "A and B"). */
+export function listWords(parts: string[]): string {
+  const items = parts.filter(Boolean);
+  if (items.length <= 1) return items.join('');
+  if (items.length === 2) return `${items[0]} and ${items[1]}`;
+  return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+/**
+ * "Sep 20 in 2023, 2024 and 2025" when every Study Date shares a day and
+ * month; otherwise the full short dates. Used for the hero metadata row.
+ */
+export function studyDatesLine(dates: Array<{ iso: string; label: string }>): string {
+  if (dates.length === 0) return '';
+  const day = fmtDayMonth(dates[0].iso);
+  if (dates.every((d) => fmtDayMonth(d.iso) === day)) {
+    return `${day} in ${listWords(dates.map((d) => d.label))}`;
+  }
+  return listWords(dates.map((d) => fmtDate(d.iso, 'short')));
+}
+
+/**
+ * Compact Site name for map pins, the map key and tight table cells; the
+ * ledger and print brief keep the full Site name. Display-only rules:
+ *  - keep the part before " / " and drop parentheticals
+ *  - drop a leading city or state qualifier ("Phoenix ", "Arizona ") when more words follow
+ *  - shorten "International Airport" to "Airport"
+ *  - drop a trailing "Amusement Park" when a proper name remains
+ * e.g. "Phoenix Sky Harbor International Airport" -> "Sky Harbor Airport",
+ *      "Arizona State Capitol" -> "State Capitol",
+ *      "Enchanted Island Amusement Park" -> "Enchanted Island".
+ */
 export function shortSiteName(name: string): string {
-  return name.split(' / ')[0].replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  return name
+    .split(' / ')[0]
+    .replace(/\s*\([^)]*\)\s*/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(Phoenix|Arizona)\s+(?=\S)/i, '')
+    .replace(/\s+International\s+Airport$/i, ' Airport')
+    .replace(/\s+Amusement Park$/i, '')
+    .trim();
 }
 
 /** Range label for a methodology band, e.g. "0 to <25", "75 to 100". */

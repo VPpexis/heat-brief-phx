@@ -30,7 +30,8 @@ log = logging.getLogger("fortyguard")
 BASE_URL = "https://api.fortyguard.com"
 DEFAULT_POLL_INTERVAL_S = 5.0
 DEFAULT_POLL_TIMEOUT_S = 600.0
-DEFAULT_HTTP_TIMEOUT_S = 60.0
+# Large heatmap status payloads (~5,000 tiles, multi-MB) need generous read timeouts.
+DEFAULT_HTTP_TIMEOUT_S = 180.0
 REDACTED = "<redacted:signed-url>"
 
 
@@ -229,7 +230,7 @@ def _http_request(
     body: dict | None = None,
     timeout: float = DEFAULT_HTTP_TIMEOUT_S,
 ) -> tuple[int, bytes]:
-    headers = {"Accept": "application/json", "User-Agent": "heat-brief-phx-pipeline/1.0"}
+    headers = {"Accept": "application/json", "User-Agent": "heat-brief-phx-pipeline/2.0"}
     if api_key:
         headers["api-key"] = api_key
     data = None
@@ -531,12 +532,16 @@ class Pipeline:
         *,
         offline: bool = False,
         poll_interval: float = DEFAULT_POLL_INTERVAL_S,
+        max_new_credits: int | None = None,
     ):
         self.raw_dir = Path(raw_dir)
         self.client = client
         self.offline = offline
         self.poll_interval = poll_interval
         self.api_posts = 0  # paid submissions made during this process
+        # Hard cap on credits committed to new submissions in this process.
+        self.max_new_credits = max_new_credits
+        self.committed_credits = 0
 
     # -- paths -------------------------------------------------------------
     def record_path(self, product: str, key: str) -> Path:
@@ -616,9 +621,15 @@ class Pipeline:
                     f"[{product}] cache miss for {short} but no API key is configured "
                     "(set FORTYGUARD_API_KEY or FORTYGUARD_API_KEY_FILE)"
                 )
+            if self.max_new_credits is not None and self.committed_credits + credits > self.max_new_credits:
+                raise FortyGuardError(
+                    f"[{product}] paid request would commit {self.committed_credits + credits} new credits, "
+                    f"exceeding the approved cap of {self.max_new_credits}; refusing to submit"
+                )
             log.info("[%s] cache MISS %s; POST %s", product, short, endpoint_path)
             activity_id, immediate_result = self.client.submit(endpoint_path, body)
             self.api_posts += 1
+            self.committed_credits += credits
             submitted_at = utc_now_iso()
             if activity_id and immediate_result is None:
                 write_json_atomic(

@@ -1,6 +1,6 @@
 'use client';
 
-import type { MethodologyBand, ReferencePoint, Site, Tile, Zone } from '@/lib/types';
+import type { MethodologyBand, ReferencePoint, Site, StudyDateOption, Zone } from '@/lib/types';
 import { LAND_COVER_BUCKETS, bandColor, zoneColor } from '@/lib/scales';
 import { siteCoverage } from '@/lib/findings';
 import { cToF, fmtDate, fmtInt, hours, latLon, meters, num, parseIsoDate, percent, score, shortSiteName, temp, wm2 } from '@/lib/format';
@@ -10,14 +10,13 @@ import { PinBadge } from './PinBadge';
 
 export interface SiteLedgerProps {
   sites: Site[];
-  tiles: Tile[];
-  zones: Zone[];
   referencePoints: ReferencePoint[];
   bands: MethodologyBand[];
   thresholdC: number;
   exceedanceDirection: string;
   snapshotTimeLocal: string;
-  studyDateIso: string;
+  /** Every Study Date in the bundle, ascending. */
+  dates: StudyDateOption[];
 }
 
 function zoneSwatchColor(zones: Zone[], label: string): string {
@@ -35,19 +34,79 @@ function TempValue({ celsius, digits = 1 }: { celsius: number; digits?: number }
   );
 }
 
+/**
+ * The same Site tile's readings on every Study Date in the bundle. Compact
+ * table so the three years connect without competing with the primary
+ * (2025-09-20) column above.
+ */
+function SiteYearsTable({ site, dates }: { site: Site; dates: StudyDateOption[] }) {
+  const primaryLabel = dates.find((d) => d.primary)?.label ?? dates[dates.length - 1]?.label ?? '';
+  return (
+    <div className="site-years">
+      <h4 className="site-years__title">Heat readings by Study Date</h4>
+      <table className="site-years__table">
+        <caption className="sr-only">
+          Heat readings for {site.name} by Study Date. Each date is scored on its own tiles. {primaryLabel} is the primary
+          Study Date used for the readings above.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col" className="num">
+              Score
+            </th>
+            <th scope="col" className="num">
+              Snapshot
+            </th>
+            <th scope="col" className="num">
+              Exceedance
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {dates.map((d) => {
+            const r = site.by_date[d.iso];
+            if (!r) return null;
+            return (
+              <tr key={d.iso} className={d.primary ? 'is-primary' : undefined}>
+                <th scope="row">
+                  {d.label}
+                  {d.primary && <span className="cell-sub">Primary</span>}
+                </th>
+                <td className="num">
+                  {score(r.severity_score)}
+                  <span className="cell-sub">{r.severity_band}</span>
+                </td>
+                <td className="num">{num(r.snapshot_temp_c, 1)} °C</td>
+                <td className="num">{hours(r.exceedance_hours)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="site-years__note">Scores and bands are computed for each date separately; read them as relative within each year.</p>
+    </div>
+  );
+}
+
 export function SiteLedger({
   sites,
-  tiles,
-  zones,
   referencePoints,
   bands,
   thresholdC,
   exceedanceDirection,
   snapshotTimeLocal,
-  studyDateIso,
+  dates,
 }: SiteLedgerProps) {
-  const { selectedSiteId, showSiteOnMap } = useHeatBriefUi();
+  // Site readings, environmental parameters and land cover belong to the primary
+  // Study Date, so they stay put when the Study Date selector changes.
+  const { selectedSiteId, showSiteOnMap, primaryObservation } = useHeatBriefUi();
+  const tiles = primaryObservation.tiles;
+  const zones = primaryObservation.zones;
+  const studyDateIso = primaryObservation.study_date;
   const thresholdF = cToF(thresholdC);
+  const measured = sites.filter((s) => s.land_cover);
+  const unmeasured = sites.filter((s) => !s.land_cover);
 
   return (
     <>
@@ -60,7 +119,7 @@ export function SiteLedger({
             const elev = meters(env.elevation_m);
             const isSelected = selectedSiteId === site.id;
             const titleId = `site-name-${site.id}`;
-            const coverage = siteCoverage(site, tiles);
+            const coverage = siteCoverage(site, tiles, studyDateIso);
             return (
               <article
                 key={site.id}
@@ -197,6 +256,8 @@ export function SiteLedger({
                     </dd>
                   </div>
                 </dl>
+
+                <SiteYearsTable site={site} dates={dates} />
               </article>
             );
           })}
@@ -204,11 +265,12 @@ export function SiteLedger({
 
         <div className="landcover">
           <div className="lc-head">
-            <h3>Land cover at the school and park</h3>
+            <h3>Land cover at the Sites</h3>
             <p>
-              Satellite land cover was requested for two of the three Sites. It describes what covers the ground near each
-              Site, not temperature. Imagery year and date come from the satellite request and are separate from the Study
-              Date heat readings.
+              Satellite land cover is available for{' '}
+              {measured.length === sites.length ? 'every Site' : `${measured.length} of ${sites.length} Sites`}. It describes
+              what covers the ground near each Site, not temperature. Imagery year and date come from the satellite request
+              and are separate from the Study Date heat readings.
             </p>
           </div>
           <div className="lc-grid">
@@ -271,11 +333,11 @@ function LandCoverColumn({ site, studyDateIso }: { site: Site; studyDateIso: str
       !sameDate && ((year !== null && studyYear !== null && Number(year) !== studyYear) || !!imageDate);
     caption = `${year ? `Image year ${year}.` : 'Image year unavailable.'} ${dateNote}${differsFromStudy ? ' Not a Study Date image.' : ''}`;
   }
-  const alt = `Satellite image of ${shortName}`;
+  const alt = `Satellite image of ${site.name}`;
 
   return (
     <div className="lc-col">
-      <h4 className="lc-site">{shortName}</h4>
+      <h4 className="lc-site">{site.name}</h4>
       {lc.image_url ? (
         <SatelliteImage src={lc.image_url} alt={alt} />
       ) : (
@@ -319,10 +381,11 @@ function LandCoverColumn({ site, studyDateIso }: { site: Site; studyDateIso: str
 function UnmeasuredColumn({ site }: { site: Site }) {
   return (
     <div className="lc-col lc-col--unmeasured">
-      <h4 className="lc-site">{shortSiteName(site.name)}</h4>
+      <h4 className="lc-site">{site.name}</h4>
       <p className="lc-empty">
-        <strong>Not measured by satellite.</strong> No satellite land-cover measurement was purchased for this Site, so there
-        is no imagery, land-cover bar or class breakdown here. Its heat readings come from the tile that contains it.
+        <strong>No satellite measurement.</strong> The satellite land-cover request for this Site did not return usable
+        data for this brief, so there is no imagery, land-cover bar or class breakdown here. Its heat readings come from
+        the tile that contains it.
       </p>
     </div>
   );

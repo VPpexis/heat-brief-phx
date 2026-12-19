@@ -1,4 +1,4 @@
-import type { HeatBriefBundle, Site, Tile, Zone } from './types';
+import type { Aoi, HeatBriefBundle, Observation, Site, SiteDateReading, Tile, Zone } from './types';
 import { computeDomains, isZonePopulated, type TileDomains } from './scales';
 import { fmtInt, hours, km2, num, percent, plural, score, shortSiteName, temp } from './format';
 
@@ -19,6 +19,7 @@ export interface FieldSummary {
   singleZone: boolean;
 }
 
+/** Everything below is computed from one Study Date's tiles and zones. */
 export function summarizeField(tiles: Tile[], zones: Zone[]): FieldSummary {
   const domains = computeDomains(tiles);
   let scoreMin = Infinity;
@@ -45,6 +46,11 @@ export function summarizeField(tiles: Tile[], zones: Zone[]): FieldSummary {
     emptyZones,
     singleZone: populatedZones.length === 1 && emptyZones.length > 0,
   };
+}
+
+/** The observation for the primary (latest) Study Date. */
+export function primaryObservation(bundle: HeatBriefBundle): Observation {
+  return bundle.observations.find((o) => o.study_date === bundle.meta.study_date) ?? bundle.observations[bundle.observations.length - 1];
 }
 
 /* ------------------------------------------------------------------ */
@@ -114,14 +120,26 @@ export interface SiteCoverage {
   distanceM: number;
 }
 
-export function siteCoverage(site: Site, tiles: Tile[]): SiteCoverage {
+function readingFor(site: Site, studyDate?: string): SiteDateReading | null {
+  if (studyDate && site.by_date && site.by_date[studyDate]) return site.by_date[studyDate];
+  return null;
+}
+
+/**
+ * Where a Site sits relative to one Study Date's returned tiles. The assigned
+ * tile comes from the Site's reading for that date (the nearest-centroid
+ * fallback is already recorded there by the pipeline); without a Study Date
+ * the Site's primary tile_id is used.
+ */
+export function siteCoverage(site: Site, tiles: Tile[], studyDate?: string): SiteCoverage {
   const lon = site.coordinates.lon;
   const lat = site.coordinates.lat;
   const inside = tiles.some((t) => {
     const outer = t.geometry?.coordinates?.[0];
     return Array.isArray(outer) && ringContainsPoint(outer, lon, lat);
   });
-  const assigned = tiles.find((t) => t.id === site.tile_id) ?? null;
+  const assignedId = readingFor(site, studyDate)?.tile_id ?? site.tile_id;
+  const assigned = tiles.find((t) => t.id === assignedId) ?? null;
   const distanceM = assigned ? haversineMeters(lat, lon, assigned.centroid.lat, assigned.centroid.lon) : 0;
   return { inside, assignedTileId: assigned ? assigned.id : null, distanceM };
 }
@@ -136,12 +154,22 @@ export interface FieldNote {
   body: string;
 }
 
+export interface FieldNoteInput {
+  aoi: Aoi;
+  sites: Site[];
+  /** The tiles of the Study Date the notes describe. */
+  tiles: Tile[];
+  zones: Zone[];
+  /** Study Date those tiles belong to; selects each Site's assigned tile. */
+  studyDate?: string;
+}
+
 /**
- * Calm, factual notes about the limits of what the bundle actually returned.
- * Everything is computed from the bundle so the wording stays true if data changes.
+ * Calm, factual notes about the limits of what one Study Date's observations
+ * actually returned. Everything is computed from the bundle so the wording
+ * stays true when the tiles, zones or Sites change.
  */
-export function fieldNotes(bundle: HeatBriefBundle): FieldNote[] {
-  const { meta, tiles, zones, sites } = bundle;
+export function fieldNotes({ aoi, sites, tiles, zones, studyDate }: FieldNoteInput): FieldNote[] {
   const field = summarizeField(tiles, zones);
   const notes: FieldNote[] = [];
   const { tempMin, exceedMin } = field.domains;
@@ -174,7 +202,6 @@ export function fieldNotes(bundle: HeatBriefBundle): FieldNote[] {
     });
   }
 
-  const aoi = meta.aoi;
   const refLat = aoi.center?.lat ?? (aoi.bounds.south + aoi.bounds.north) / 2;
   const coverage = tileCoverageKm2(tiles, refLat);
   const aoiArea = aoi.approximate_area_km2 || 0;
@@ -183,16 +210,16 @@ export function fieldNotes(bundle: HeatBriefBundle): FieldNote[] {
     notes.push({
       id: 'coverage',
       title: 'Tiles cover part of the AOI',
-      body: `The returned tiles cover about ${share}% of the ${km2(aoiArea)} AOI (roughly ${num(coverage, 2)} km²). The rest of the AOI has no tile readings, so the west side of the map shows the basemap and the AOI outline only.`,
+      body: `The returned tiles cover about ${share}% of the ${km2(aoiArea)} AOI (roughly ${num(coverage, 2)} km²). The rest of the AOI has no tile readings, so the uncovered area shows only the basemap and the AOI outline.`,
     });
   }
 
   const outside = sites
-    .map((s) => ({ site: s, cov: siteCoverage(s, tiles) }))
+    .map((s) => ({ site: s, cov: siteCoverage(s, tiles, studyDate) }))
     .filter((x) => !x.cov.inside);
   if (outside.length > 0) {
     const clauses = outside.map(
-      ({ site, cov }) =>
+      ({ cov }) =>
         `its heat readings come from the nearest tile centroid${cov.assignedTileId ? ` (tile ${cov.assignedTileId})` : ''}, about ${fmtInt(cov.distanceM)} m away`,
     );
     notes.push({
@@ -213,7 +240,56 @@ export function countLabel(count: number, one: string, many?: string): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* Key findings for the printable brief                                */
+/* Study Date summaries (multi-year views)                             */
+/* ------------------------------------------------------------------ */
+
+export interface ObservationSummary {
+  studyDate: string;
+  label: string;
+  tileCount: number;
+  scoreMin: number;
+  scoreMax: number;
+  /** Bands present on this date, in methodology band order. */
+  bands: string[];
+  tempMin: number;
+  tempMax: number;
+  tempUniform: boolean;
+  exceedMin: number;
+  exceedMax: number;
+  exceedUniform: boolean;
+  uniformField: boolean;
+  zoneCount: number;
+  populatedZones: number;
+  emptyZones: number;
+}
+
+export function summarizeObservation(obs: Observation, bandLabels: string[]): ObservationSummary {
+  const field = summarizeField(obs.tiles, obs.zones);
+  const present = new Set(field.bandsPresent);
+  const bands = bandLabels.filter((label) => present.has(label));
+  for (const label of field.bandsPresent) if (!bands.includes(label)) bands.push(label);
+  return {
+    studyDate: obs.study_date,
+    label: obs.label,
+    tileCount: field.tileCount,
+    scoreMin: field.scoreMin,
+    scoreMax: field.scoreMax,
+    bands,
+    tempMin: field.domains.tempMin,
+    tempMax: field.domains.tempMax,
+    tempUniform: field.domains.tempUniform,
+    exceedMin: field.domains.exceedMin,
+    exceedMax: field.domains.exceedMax,
+    exceedUniform: field.domains.exceedUniform,
+    uniformField: field.uniformField,
+    zoneCount: obs.zones.length,
+    populatedZones: field.populatedZones.length,
+    emptyZones: field.emptyZones.length,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Key findings for the printable brief (primary Study Date)           */
 /* ------------------------------------------------------------------ */
 
 export interface Finding {
@@ -222,14 +298,21 @@ export interface Finding {
   text: string;
 }
 
+function listClauses(parts: string[]): string {
+  if (parts.length <= 1) return parts.join('');
+  if (parts.length === 2) return `${parts[0]} and ${parts[1]}`;
+  return `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`;
+}
+
 /**
- * Short, factual findings computed from the bundle for the printable brief.
- * Every number comes from the data; nothing is hardcoded.
+ * Short, factual findings computed from the primary Study Date of the bundle
+ * for the printable brief. Every number comes from the data.
  */
 export function briefFindings(bundle: HeatBriefBundle): Finding[] {
-  const { tiles, zones, sites } = bundle;
+  const { meta, tiles, zones, sites } = bundle;
+  const studyDate = meta.study_date;
   const field = summarizeField(tiles, zones);
-  const notes = fieldNotes(bundle);
+  const notes = fieldNotes({ aoi: meta.aoi, sites, tiles, zones, studyDate });
   const out: Finding[] = [];
   const { tempMin, exceedMin } = field.domains;
 
@@ -240,7 +323,7 @@ export function briefFindings(bundle: HeatBriefBundle): Finding[] {
       id: 'heat',
       lead: 'One heat reading covers the AOI.',
       text:
-        `All ${plural(field.tileCount, 'tile')} returned Snapshot ${temp(tempMin, 2).pair} and Exceedance ${hours(exceedMin, 1)}. ` +
+        `On ${studyDate}, all ${plural(field.tileCount, 'tile')} returned Snapshot ${temp(tempMin, 2).pair} and Exceedance ${hours(exceedMin, 1)}. ` +
         `Every tile scores ${score(field.scoreMin)}${band ? ` (${band})` : ''}${zone ? ` and falls in ${zone}` : ''}; ` +
         'tile-to-tile heat differences are not resolved for this AOI and Study Date.',
     });
@@ -253,7 +336,7 @@ export function briefFindings(bundle: HeatBriefBundle): Finding[] {
     out.push({
       id: 'heat',
       lead: 'Heat varies across the AOI.',
-      text: `Heat Severity Score ranges from ${score(field.scoreMin)} to ${score(field.scoreMax)}. ${top.label} has the highest mean (${score(
+      text: `On ${studyDate}, Heat Severity Score ranges from ${score(field.scoreMin)} to ${score(field.scoreMax)}. ${top.label} has the highest mean (${score(
         top.mean_severity_score as number,
       )}); ${low.label} has the lowest (${score(low.mean_severity_score as number)}).`,
     });
@@ -261,7 +344,7 @@ export function briefFindings(bundle: HeatBriefBundle): Finding[] {
     out.push({
       id: 'heat',
       lead: 'Heat Zones are not populated.',
-      text: `${field.emptyZones.length} of ${zones.length} Heat Zones have no tiles in this bundle, so no zone summaries are reported.`,
+      text: `${field.emptyZones.length} of ${zones.length} Heat Zones have no tiles on this Study Date, so no zone summaries are reported.`,
     });
   }
 
@@ -311,17 +394,24 @@ export function briefFindings(bundle: HeatBriefBundle): Finding[] {
   }
 
   const measured = sites.filter((s) => s.land_cover);
+  const unmeasured = sites.filter((s) => !s.land_cover);
   if (measured.length >= 2) {
-    const [a, b] = measured;
-    const pct = (s: Site, key: 'impervious_pct' | 'vegetation_pct') =>
-      percent(Number(s.land_cover?.buckets?.[key]) || 0);
+    const pct = (s: Site, key: 'impervious_pct' | 'vegetation_pct') => percent(Number(s.land_cover?.buckets?.[key]) || 0);
+    const clauses = measured.map((s) => {
+      const b = s.land_cover?.buckets;
+      const classified =
+        (Number(b?.impervious_pct) || 0) + (Number(b?.vegetation_pct) || 0) + (Number(b?.bare_pct) || 0) + (Number(b?.water_pct) || 0);
+      // Open-vocabulary satellite classes that fall outside the fixed buckets are counted in "other".
+      if (classified < 0.05) return `${shortSiteName(s.name)} has every mapped satellite class in “other”`;
+      return `${shortSiteName(s.name)} is ${pct(s, 'impervious_pct')} impervious with ${pct(s, 'vegetation_pct')} vegetation`;
+    });
     out.push({
       id: 'landcover',
-      lead: 'Ground cover differs between the two measured Sites.',
-      text: `${shortSiteName(a.name)} is ${pct(a, 'impervious_pct')} impervious with ${pct(a, 'vegetation_pct')} vegetation; ${shortSiteName(
-        b.name,
-      )} is ${pct(b, 'impervious_pct')} impervious with ${pct(b, 'vegetation_pct')} vegetation.${
-        sites.length > measured.length ? ' The transit Site has no satellite measurement.' : ''
+      lead: `Ground cover differs between the ${measured.length} Sites with satellite measurements.`,
+      text: `${listClauses(clauses)}.${
+        unmeasured.length > 0
+          ? ` ${listClauses(unmeasured.map((s) => shortSiteName(s.name)))} ${unmeasured.length === 1 ? 'has' : 'have'} no satellite land-cover measurement.`
+          : ''
       }`,
     });
   }

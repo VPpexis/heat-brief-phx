@@ -1,24 +1,25 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { LngLatBoundsLike, Map as MapLibreMap, MapLayerMouseEvent, StyleSpecification } from 'maplibre-gl';
+import type { GeoJSONSource, LngLatBoundsLike, Map as MapLibreMap, MapLayerMouseEvent, StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import type { Aoi, MethodologyBand, ReferencePoint, Site, Tile, Zone } from '@/lib/types';
+import type { Aoi, MethodologyBand, PolygonGeometry, ReferencePoint, Site, Tile, Zone } from '@/lib/types';
 import {
   LAYERS,
   bandColor,
   computeDomains,
-  exceedanceUniformColor,
   linearTicks,
   paintForLayer,
   temperatureUniformColor,
+  exceedanceUniformColor,
   zoneColor,
   zonesInLegendOrder,
   type LayerKey,
 } from '@/lib/scales';
 import { coverageFrame } from '@/lib/coverage';
 import { summarizeField } from '@/lib/findings';
-import { bandRange, cToF, hours, latLon, num, plural, score, shortSiteName, temp } from '@/lib/format';
+import { bandRange, cToF, fmtDate, fmtInt, hours, latLon, num, plural, score, shortSiteName, temp } from '@/lib/format';
+import { pinSvg } from '@/lib/glyphs';
 import { useHeatBriefUi } from './HeatBriefUi';
 import { PinBadge } from './PinBadge';
 
@@ -37,17 +38,61 @@ const BASEMAP_MAX_ZOOM = 16;
 
 const WORKER_URL = '/maplibre/maplibre-gl-worker.mjs';
 
-const PIN_GLYPH: Record<string, string> = {
-  school: '<rect x="1.4" y="1.4" width="9.2" height="9.2" rx="1.2" fill="currentColor"/>',
-  park: '<circle cx="6" cy="6" r="4.9" fill="currentColor"/>',
-  transit: '<path d="M6 0.5 11.5 6 6 11.5 0.5 6Z" fill="currentColor"/>',
-  reference: '<circle cx="6" cy="6" r="3.5" fill="none" stroke="currentColor" stroke-width="2.1"/>',
-  default: '<circle cx="6" cy="6" r="3.2" fill="currentColor"/>',
-};
+/** Rows per page in the tile data table; 5,000+ rows at once stalls the DOM. */
+const TILE_PAGE_SIZE = 200;
 
-function pinSvg(kind: string): string {
-  const shape = PIN_GLYPH[kind] ?? PIN_GLYPH.default;
-  return `<svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true" focusable="false">${shape}</svg>`;
+type BoundsPair = [[number, number], [number, number]];
+
+interface TileFeatureCollection {
+  type: 'FeatureCollection';
+  features: Array<{
+    type: 'Feature';
+    properties: {
+      id: string;
+      score: number;
+      temp: number;
+      exceed: number;
+      zone_id: number;
+      zone_label: string;
+      band: string;
+    };
+    geometry: PolygonGeometry;
+  }>;
+}
+
+/** GeoJSON handed to the `tiles` source; rebuilt whenever the Study Date changes. */
+function tileFeatures(tiles: Tile[]): TileFeatureCollection {
+  return {
+    type: 'FeatureCollection',
+    features: tiles.map((t) => ({
+      type: 'Feature',
+      properties: {
+        id: t.id,
+        score: t.severity_score,
+        temp: t.snapshot_temp_c,
+        exceed: t.exceedance_hours,
+        zone_id: t.zone_id,
+        zone_label: t.zone_label,
+        band: t.severity_band,
+      },
+      geometry: t.geometry,
+    })),
+  };
+}
+
+function boundsKey(bounds: BoundsPair): string {
+  return `${bounds[0][0].toFixed(5)},${bounds[0][1].toFixed(5)}|${bounds[1][0].toFixed(5)},${bounds[1][1].toFixed(5)}`;
+}
+
+/** Pan limit: the returned coverage padded 90% on every side, so the reader cannot get lost. */
+function paddedMaxBounds(bounds: BoundsPair): LngLatBoundsLike {
+  const [[west, south], [east, north]] = bounds;
+  const padLon = Math.max(east - west, 0.004) * 0.9;
+  const padLat = Math.max(north - south, 0.004) * 0.9;
+  return [
+    [west - padLon, south - padLat],
+    [east + padLon, north + padLat],
+  ];
 }
 
 /* ------------------------------------------------------------------ */
@@ -111,8 +156,6 @@ function overlaps(a: Rect, b: Rect, gap: number): boolean {
 /* ------------------------------------------------------------------ */
 
 export interface MapPlateProps {
-  tiles: Tile[];
-  zones: Zone[];
   aoi: Aoi;
   sites: Site[];
   referencePoints: ReferencePoint[];
@@ -121,7 +164,6 @@ export interface MapPlateProps {
   exceedanceDirection: string;
   snapshotTimeLocal: string;
   timezoneLabel: string;
-  studyDateLabel: string;
 }
 
 interface HoverState {
@@ -131,8 +173,6 @@ interface HoverState {
 }
 
 export function MapPlate({
-  tiles,
-  zones,
   aoi,
   sites,
   referencePoints,
@@ -141,9 +181,12 @@ export function MapPlate({
   exceedanceDirection,
   snapshotTimeLocal,
   timezoneLabel,
-  studyDateLabel,
 }: MapPlateProps) {
-  const { layer, setLayer, selectedSiteId, registerMapApi, selectSiteFromMap } = useHeatBriefUi();
+  const { layer, setLayer, selectedSiteId, registerMapApi, selectSiteFromMap, observation, studyDate } = useHeatBriefUi();
+  // Tiles and zones follow the selected Study Date; the map itself is never remounted.
+  const { tiles, zones } = observation;
+  const studyDateLabel = fmtDate(studyDate, 'short');
+  const studyDateLong = fmtDate(studyDate, 'long');
 
   const domains = useMemo(() => computeDomains(tiles), [tiles]);
   const frame = useMemo(() => coverageFrame(tiles, aoi, sites, referencePoints), [tiles, aoi, sites, referencePoints]);
@@ -168,7 +211,17 @@ export function MapPlate({
   const reducedRef = useRef(false);
   const pendingPinFocusRef = useRef<string | null>(null);
   const selectedTileIdRef = useRef<string | null>(null);
+  const fittedBoundsRef = useRef<string | null>(null);
 
+  // Refs carry live values into the map lifecycle (created once) and map events.
+  const tilesRef = useRef(tiles);
+  tilesRef.current = tiles;
+  const frameRef = useRef(frame);
+  frameRef.current = frame;
+  const aoiRef = useRef(aoi);
+  aoiRef.current = aoi;
+  const referencePointsRef = useRef(referencePoints);
+  referencePointsRef.current = referencePoints;
   const domainsRef = useRef(domains);
   domainsRef.current = domains;
   const zonesRef = useRef(zones);
@@ -185,9 +238,27 @@ export function MapPlate({
   const [basemapFailed, setBasemapFailed] = useState(false);
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [hover, setHover] = useState<HoverState | null>(null);
+  // The tile table can hold thousands of rows; render rows on first open and page them.
+  const [tableOpen, setTableOpen] = useState(false);
+  const [tablePage, setTablePage] = useState(0);
+  const tableScrollerRef = useRef<HTMLDivElement>(null);
 
   const selectedTile = selectedTileId ? (tileById.get(selectedTileId) ?? null) : null;
   const hoverTile = hover ? (tileById.get(hover.tileId) ?? null) : null;
+
+  /* ---------------- tile table paging ---------------- */
+
+  const tilePageCount = Math.max(1, Math.ceil(sortedTiles.length / TILE_PAGE_SIZE));
+  const tilePage = Math.min(tablePage, tilePageCount - 1);
+  const tilePageStart = tilePage * TILE_PAGE_SIZE;
+  const tilePageRows = sortedTiles.slice(tilePageStart, tilePageStart + TILE_PAGE_SIZE);
+  const tilePageEnd = tilePageStart + tilePageRows.length;
+
+  const goToTilePage = (next: number) => {
+    const clamped = Math.min(Math.max(0, next), tilePageCount - 1);
+    setTablePage(clamped);
+    if (tableScrollerRef.current) tableScrollerRef.current.scrollTop = 0;
+  };
 
   /* ---------------- geometry helpers (stable, ref based) ---------------- */
 
@@ -273,6 +344,21 @@ export function MapPlate({
     });
   }, [positionPopover]);
 
+  /* ---------------- framing ---------------- */
+
+  const fitToFrame = useCallback((target: BoundsPair, animate: boolean) => {
+    const map = mapRef.current;
+    if (!map) return;
+    const narrow = (wrapRef.current?.clientWidth ?? 800) < 540;
+    const pad = narrow ? 14 : 28;
+    const reduced = reducedRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    map.fitBounds(target, {
+      padding: { top: pad, bottom: pad + 4, left: pad, right: pad },
+      duration: animate && !reduced ? 450 : 0,
+      essential: true,
+    });
+  }, []);
+
   /* ---------------- map lifecycle ---------------- */
 
   useEffect(() => {
@@ -281,6 +367,16 @@ export function MapPlate({
     let cancelled = false;
     let map: MapLibreMap | null = null;
     let cleanup: Array<() => void> = [];
+
+    // Values read once when the map is created. Later Study Date changes reach
+    // the map through GeoJSONSource.setData in the update effect below.
+    const firstTiles = tilesRef.current;
+    const firstFrame = frameRef.current;
+    const firstAoi = aoiRef.current;
+    const firstSites = sitesRef.current;
+    const firstReferencePoints = referencePointsRef.current;
+    const createdBoundsKey = boundsKey(firstFrame.bounds);
+    fittedBoundsRef.current = createdBoundsKey;
 
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     reducedRef.current = mq.matches;
@@ -297,34 +393,10 @@ export function MapPlate({
 
         maplibregl.setWorkerUrl(WORKER_URL);
 
-        const bounds = frame.bounds;
-        const [[west, south], [east, north]] = bounds;
+        const bounds = firstFrame.bounds;
         const narrow = (wrapRef.current?.clientWidth ?? 800) < 540;
         const pad = narrow ? 14 : 28;
-        const padLon = Math.max(east - west, 0.004) * 0.9;
-        const padLat = Math.max(north - south, 0.004) * 0.9;
-        const maxBounds: LngLatBoundsLike = [
-          [west - padLon, south - padLat],
-          [east + padLon, north + padLat],
-        ];
-
-        const tileFeatures = {
-          type: 'FeatureCollection' as const,
-          features: tiles.map((t) => ({
-            type: 'Feature' as const,
-            properties: {
-              id: t.id,
-              score: t.severity_score,
-              temp: t.snapshot_temp_c,
-              exceed: t.exceedance_hours,
-              zone_id: t.zone_id,
-              zone_label: t.zone_label,
-              band: t.severity_band,
-            },
-            geometry: t.geometry,
-          })),
-        };
-
+        const maxBounds = paddedMaxBounds(bounds);
         const initialColor = paintForLayer(layerRef.current, domainsRef.current, zonesRef.current);
 
         const style: StyleSpecification = {
@@ -340,11 +412,11 @@ export function MapPlate({
             },
             aoi: {
               type: 'geojson',
-              data: { type: 'Feature', properties: {}, geometry: frame.geometry as never },
+              data: { type: 'Feature', properties: {}, geometry: firstFrame.geometry as never },
             },
             tiles: {
               type: 'geojson',
-              data: tileFeatures,
+              data: tileFeatures(firstTiles) as never,
             },
           },
           layers: [
@@ -429,11 +501,11 @@ export function MapPlate({
         m.addControl(new maplibregl.ScaleControl({ maxWidth: 104, unit: 'metric' }), 'bottom-left');
 
         const canvas = m.getCanvas();
-        canvas.setAttribute('aria-label', `Heat map of ${aoi.name}. Arrow keys pan the map; plus and minus zoom.`);
+        canvas.setAttribute('aria-label', `Heat map of ${firstAoi.name}. Arrow keys pan the map; plus and minus zoom.`);
 
         /* ----- pins ----- */
         const pins: PinEntry[] = [];
-        for (const site of sites) {
+        for (const site of firstSites) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `pin pin--site pin--${site.role}`;
@@ -472,7 +544,7 @@ export function MapPlate({
             candidates: SITE_CANDIDATES,
           });
         }
-        for (const rp of referencePoints) {
+        for (const rp of firstReferencePoints) {
           const el = document.createElement('div');
           el.className = 'pin pin--ref';
           el.setAttribute('role', 'img');
@@ -550,6 +622,15 @@ export function MapPlate({
           m.resize();
           measurePins();
           layoutLabels();
+          // If the Study Date changed while the map was loading, adopt its framing now.
+          const liveFrame = frameRef.current;
+          if (boundsKey(liveFrame.bounds) !== createdBoundsKey) {
+            fittedBoundsRef.current = boundsKey(liveFrame.bounds);
+            m.fitBounds(liveFrame.bounds, {
+              padding: { top: pad, bottom: pad + 4, left: pad, right: pad },
+              duration: 0,
+            });
+          }
           setReady(true);
           const pending = pendingPinFocusRef.current;
           if (pending) {
@@ -610,6 +691,37 @@ export function MapPlate({
     // Data props are fixed for the life of the static page; refs carry live values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /* ---------------- Study Date data: tiles + coverage outline ---------------- */
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    try {
+      const tileSource = map.getSource('tiles') as GeoJSONSource | undefined;
+      if (tileSource) tileSource.setData(tileFeatures(tiles) as never);
+      const aoiSource = map.getSource('aoi') as GeoJSONSource | undefined;
+      if (aoiSource) aoiSource.setData({ type: 'Feature', properties: {}, geometry: frame.geometry } as never);
+      map.setMaxBounds(paddedMaxBounds(frame.bounds));
+      const key = boundsKey(frame.bounds);
+      if (fittedBoundsRef.current && fittedBoundsRef.current !== key) {
+        fittedBoundsRef.current = key;
+        fitToFrame(frame.bounds, true);
+      } else if (!fittedBoundsRef.current) {
+        fittedBoundsRef.current = key;
+      }
+    } catch (err) {
+      console.warn('[heat-brief] could not show this Study Date on the map', err);
+    }
+  }, [ready, tiles, frame, fitToFrame]);
+
+  // A tile selected on one Study Date may not exist on another; drop it quietly.
+  useEffect(() => {
+    setSelectedTileId((current) => (current && tileById.has(current) ? current : null));
+    setHover(null);
+    setTablePage(0);
+    if (tableScrollerRef.current) tableScrollerRef.current.scrollTop = 0;
+  }, [tileById]);
 
   /* ---------------- layer paint ---------------- */
 
@@ -685,15 +797,11 @@ export function MapPlate({
         });
       },
       fitAoi: () => {
-        const map = mapRef.current;
-        if (!map) return;
-        const reduced = reducedRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const p = (wrapRef.current?.clientWidth ?? 800) < 540 ? 14 : 28;
-        map.fitBounds(frame.bounds, { padding: p, duration: reduced ? 0 : 450, essential: true });
+        fitToFrame(frameRef.current.bounds, true);
       },
     });
     return () => registerMapApi(null);
-  }, [frame, ready, registerMapApi]);
+  }, [ready, registerMapApi, fitToFrame]);
 
   /* ---------------- control handlers ---------------- */
 
@@ -707,11 +815,7 @@ export function MapPlate({
   };
 
   const fitAoi = () => {
-    const map = mapRef.current;
-    if (!map) return;
-    const reduced = reducedRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const p = (wrapRef.current?.clientWidth ?? 800) < 540 ? 14 : 28;
-    map.fitBounds(frame.bounds, { padding: p, duration: reduced ? 0 : 450, essential: true });
+    fitToFrame(frame.bounds, true);
   };
 
   const chipForBand = (label: string): string => {
@@ -768,7 +872,7 @@ export function MapPlate({
           id="heat-map-canvas"
           className="map-canvas"
           role="region"
-          aria-label={`Interactive heat map of ${aoi.name}, ${aoi.place}`}
+          aria-label={`Interactive heat map of ${aoi.name}, ${aoi.place}, for ${studyDateLong}`}
           aria-describedby={helpId}
         />
         <p id={helpId} className="sr-only">
@@ -784,7 +888,7 @@ export function MapPlate({
           <div className="map-fallback">
             <p>
               The interactive map could not start in this browser. The tile data table below lists every tile reading, and
-              the Site comparison covers all three Sites.
+              the Site comparison covers every Site.
             </p>
           </div>
         )}
@@ -891,17 +995,15 @@ export function MapPlate({
             {sites.map((s) => (
               <li key={s.id}>
                 <PinBadge kind={s.role} />
-                <span>
-                  <strong>{s.role_label}</strong> {shortSiteName(s.name)}
-                </span>
+                <span>{shortSiteName(s.name)}</span>
               </li>
             ))}
             {referencePoints.map((rp) => (
               <li key={rp.id}>
                 <PinBadge kind="reference" />
                 <span>
-                  <strong>Reference Point</strong> {rp.name}
-                  <span className="key-ref-note">Context only, not a measured Site</span>
+                  <strong>{rp.name}</strong>
+                  <span className="key-ref-note">Reference Point: context only, not a measured Site</span>
                 </span>
               </li>
             ))}
@@ -909,57 +1011,98 @@ export function MapPlate({
         </div>
       </div>
 
-      <details className="tile-table">
-        <summary>Tile data table ({plural(tiles.length, 'tile')})</summary>
-        <div className="tile-table__body">
-          <p className="tile-table__help">
-            Every tile on the map with its readings, hottest first. This table is the text equivalent of the map for
-            keyboard and screen-reader use.
-          </p>
-          <div className="table-scroll" tabIndex={0} role="region" aria-label="Tile data table, scroll to see all columns">
-            <table className="data-table tile-data-table">
-              <caption className="sr-only">
-                Tile readings on the Study Date: centroid, Snapshot temperature, Exceedance hours, Heat Severity Score and
-                band, and Heat Zone.
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Tile</th>
-                  <th scope="col">Centroid</th>
-                  <th scope="col" className="num">
-                    Snapshot temperature
-                  </th>
-                  <th scope="col" className="num">
-                    Exceedance
-                  </th>
-                  <th scope="col" className="num">
-                    Heat Severity Score
-                  </th>
-                  <th scope="col">Band</th>
-                  <th scope="col">Heat Zone</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sortedTiles.map((t) => (
-                  <tr key={t.id}>
-                    <th scope="row" className="mono">
-                      {t.id}
+      <details
+        className="tile-table"
+        onToggle={(e) => {
+          if (e.currentTarget.open) setTableOpen(true);
+        }}
+      >
+        <summary>
+          Tile data table ({plural(tiles.length, 'tile')}, {studyDateLabel})
+        </summary>
+        {tableOpen && (
+          <div className="tile-table__body">
+            <p className="tile-table__help">
+              Every tile on the map for {studyDateLong}, hottest first. This table is the text equivalent of the map for
+              keyboard and screen-reader use. The {plural(tiles.length, 'tile')} are listed in pages of {TILE_PAGE_SIZE};
+              the selected page is shown with its readings.
+            </p>
+            <div className="table-scroll" ref={tableScrollerRef} tabIndex={0} role="region" aria-label="Tile data table, scroll to see all columns">
+              <table className="data-table tile-data-table">
+                <caption className="sr-only">
+                  Tile readings on {studyDateLong}, hottest first (tiles {fmtInt(tilePageStart + 1)} to {fmtInt(tilePageEnd)} of{' '}
+                  {fmtInt(tiles.length)}): centroid, Snapshot temperature, Exceedance hours, Heat Severity Score and band, and
+                  Heat Zone.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Tile</th>
+                    <th scope="col">Centroid</th>
+                    <th scope="col" className="num">
+                      Snapshot temperature
                     </th>
-                    <td className="tile-centroid">{latLon(t.centroid.lat, t.centroid.lon)}</td>
-                    <td className="num">
-                      {num(t.snapshot_temp_c, 1)} °C
-                      <span className="cell-sub">{num(cToF(t.snapshot_temp_c), 1)} °F</span>
-                    </td>
-                    <td className="num">{hours(t.exceedance_hours)}</td>
-                    <td className="num">{score(t.severity_score)}</td>
-                    <td>{t.severity_band}</td>
-                    <td>{t.zone_label}</td>
+                    <th scope="col" className="num">
+                      Exceedance
+                    </th>
+                    <th scope="col" className="num">
+                      Heat Severity Score
+                    </th>
+                    <th scope="col">Band</th>
+                    <th scope="col">Heat Zone</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {tilePageRows.map((t) => (
+                    <tr key={t.id}>
+                      <th scope="row" className="mono">
+                        {t.id}
+                      </th>
+                      <td className="tile-centroid">{latLon(t.centroid.lat, t.centroid.lon)}</td>
+                      <td className="num">
+                        {num(t.snapshot_temp_c, 1)} °C
+                        <span className="cell-sub">{num(cToF(t.snapshot_temp_c), 1)} °F</span>
+                      </td>
+                      <td className="num">{hours(t.exceedance_hours)}</td>
+                      <td className="num">{score(t.severity_score)}</td>
+                      <td>{t.severity_band}</td>
+                      <td>{t.zone_label}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="tile-table__pager">
+              <p className="tile-table__range" role="status">
+                Showing tiles <strong>{fmtInt(tilePageStart + 1)}–{fmtInt(tilePageEnd)}</strong> of {fmtInt(tiles.length)}, hottest first
+              </p>
+              {tilePageCount > 1 && (
+                <div className="tile-table__pager-btns" role="group" aria-label="Tile data table pages">
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    aria-label="Previous page of tiles"
+                    onClick={() => goToTilePage(tilePage - 1)}
+                    disabled={tilePage === 0}
+                  >
+                    Previous
+                  </button>
+                  <span className="tile-table__page">
+                    Page {tilePage + 1} of {tilePageCount}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn--ghost"
+                    aria-label="Next page of tiles"
+                    onClick={() => goToTilePage(tilePage + 1)}
+                    disabled={tilePage === tilePageCount - 1}
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </details>
     </div>
   );
@@ -1063,7 +1206,8 @@ function TemperatureLegend({
             ))}
           </ul>
           <p className="legend-foot">
-            One reading per tile at the Snapshot hour. The coolest tile is on the left, the hottest on the right.
+            One reading per tile at the Snapshot hour. The ramp spans only this Study Date&apos;s tile range, from the
+            coolest tile on the left to the hottest on the right, so a small numerical spread fills the full colours.
           </p>
         </>
       )}
@@ -1124,8 +1268,8 @@ function ExceedanceLegend({
             ))}
           </ul>
           <p className="legend-foot">
-            Each tile counts the hours on the Study Date when its temperature was strictly {direction} the threshold. Lower
-            counts are on the left.
+            Each tile counts the hours on the Study Date when its temperature was strictly {direction} the threshold. The
+            ramp spans this date&apos;s tile range; lower counts are on the left.
           </p>
         </>
       )}

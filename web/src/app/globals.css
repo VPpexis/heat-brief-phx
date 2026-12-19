@@ -266,6 +266,22 @@ a:hover {
   color: var(--sheet);
 }
 
+.btn:disabled,
+.btn:disabled:hover {
+  opacity: 0.42;
+  cursor: default;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: none;
+  transform: none;
+}
+
+.btn--ghost:disabled,
+.btn--ghost:disabled:hover {
+  background: transparent;
+  color: var(--ink);
+}
+
 .link-btn {
   display: inline-flex;
   align-items: center;
@@ -474,6 +490,128 @@ a:hover {
   line-height: 1.55;
   color: var(--ink);
   max-width: 46ch;
+}
+
+/* Study Date selector: edition tabs inside the cartouche. Selecting a date
+   re-colours the plate, Heat Zones and tile table; the pressed tab is ink
+   with sheet numerals (never colour alone: aria-pressed + status line). */
+
+.date-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.date-picker__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+.date-picker__label {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 750;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.date-picker__hint {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+.date-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--sheet-pure);
+  box-shadow: 3px 3px 0 rgba(43, 27, 51, 0.16);
+}
+
+.date-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 7px 4px 8px;
+  border: 0;
+  border-right: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.date-tab:first-child {
+  border-radius: 5px 0 0 5px;
+}
+
+.date-tab:last-child {
+  border-right: 0;
+  border-radius: 0 5px 5px 0;
+}
+
+.date-tab:hover {
+  background: var(--caliche);
+}
+
+.date-tab[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+.date-tab[aria-pressed='true']:hover {
+  background: var(--ink);
+}
+
+.date-tab:focus-visible {
+  z-index: 2;
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.date-tab__year {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-tab__day {
+  font-size: 0.6875rem;
+  font-weight: 650;
+  line-height: 1.1;
+  color: var(--ink-soft);
+}
+
+.date-tab[aria-pressed='true'] .date-tab__day {
+  color: #e4d9e8;
+}
+
+.date-picker__status {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink);
+  max-width: 46ch;
+}
+
+.date-picker__status strong {
+  font-weight: 750;
 }
 
 .hero-meta {
@@ -1296,6 +1434,47 @@ a:hover {
   overflow: auto;
 }
 
+.tile-table__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-top: 10px;
+}
+
+.tile-table__range {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-weight: 550;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.tile-table__range strong {
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.tile-table__pager-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tile-table__pager .btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.tile-table__page {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .tile-data-table {
   min-width: 780px;
 }
@@ -1347,6 +1526,20 @@ main {
   line-height: 1.55;
   color: var(--ink-soft);
   max-width: 70ch;
+}
+
+.section-context {
+  margin-top: 12px;
+  padding-left: 12px;
+  border-left: 5px solid var(--teal);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--ink);
+  max-width: 72ch;
+}
+
+.section-context strong {
+  font-weight: 750;
 }
 
 .sub-title {
@@ -1472,7 +1665,7 @@ main {
 .site-col {
   display: grid;
   grid-template-rows: subgrid;
-  grid-row: span 11;
+  grid-row: span 12;
   min-width: 0;
   background: var(--sheet);
 }
@@ -1675,6 +1868,85 @@ main {
   font-size: 0.875rem;
   font-weight: 650;
   line-height: 1.3;
+}
+
+/* Per-Site readings on every Study Date (inside each ledger column) */
+
+.site-years {
+  padding: 12px 20px 15px;
+  border-top: 1px solid var(--ink-line);
+  min-width: 0;
+}
+
+.site-years__title {
+  margin-bottom: 6px;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 750;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.site-years__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.site-years__table th,
+.site-years__table td {
+  padding: 5px 3px;
+  border-bottom: 1px solid var(--ink-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.site-years__table thead th {
+  padding-top: 2px;
+  font-size: 0.6875rem;
+  font-weight: 650;
+  color: var(--ink-soft);
+  white-space: normal;
+}
+
+.site-years__table tbody th {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.site-years__table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.site-years__table tbody tr:last-child th,
+.site-years__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.site-years__table tr.is-primary th,
+.site-years__table tr.is-primary td {
+  background: var(--caliche);
+  font-weight: 700;
+}
+
+.site-years__table tr.is-primary th {
+  box-shadow: inset 4px 0 0 var(--ink);
+  padding-left: 7px;
+}
+
+.site-years__table .cell-sub {
+  font-size: 0.6875rem;
+  font-weight: 550;
+}
+
+.site-years__note {
+  margin-top: 7px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
 }
 
 /* Land cover band inside the sites sheet */
@@ -1956,6 +2228,7 @@ main {
 }
 
 .bar-fill {
+  display: block;
   height: 100%;
   border-right: 2px solid var(--ink);
   border-radius: 0 2px 2px 0;
@@ -2057,104 +2330,6 @@ main {
 
 .zone-table th[scope='row'] {
   white-space: nowrap;
-}
-
-/* --------------------------------------------------------------------------
-   Why this AOI (dusk band)
-   -------------------------------------------------------------------------- */
-
-.why-band {
-  margin-top: 84px;
-  padding: 58px 0 62px;
-  background: var(--dusk);
-  color: var(--sheet);
-}
-
-.why-band .section-head {
-  margin-bottom: 22px;
-}
-
-.why-band .section-title {
-  color: var(--sheet);
-}
-
-.why-band .section-lede {
-  color: #e7dbea;
-}
-
-.why-band :focus-visible {
-  outline-color: var(--focus-on-dark);
-}
-
-.why-grid {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 1.5px solid rgba(251, 249, 243, 0.32);
-}
-
-.why-item {
-  padding: 22px 32px 26px 0;
-  border-bottom: 1.5px solid rgba(251, 249, 243, 0.32);
-  min-width: 0;
-}
-
-.why-item:nth-child(even) {
-  padding-left: 32px;
-  padding-right: 0;
-  border-left: 1.5px solid rgba(251, 249, 243, 0.32);
-}
-
-.why-item h3 {
-  font-family: var(--font-sans);
-  font-size: 1.1875rem;
-  font-weight: 750;
-  line-height: 1.25;
-  color: var(--marigold);
-  margin-bottom: 8px;
-  text-wrap: balance;
-}
-
-.why-item p {
-  font-size: 1rem;
-  line-height: 1.6;
-  color: #f2ecf3;
-  max-width: 62ch;
-}
-
-.cite-refs {
-  margin-left: 0.25em;
-  white-space: nowrap;
-}
-
-.cite-ref {
-  display: inline-block;
-  font-size: 0.75em;
-  font-weight: 700;
-  line-height: 1;
-  vertical-align: super;
-  color: var(--marigold);
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 2px;
-  padding: 2px 2px;
-}
-
-.cite-ref:hover {
-  color: var(--sheet);
-  text-decoration-color: var(--marigold);
-}
-
-.why-foot {
-  margin-top: 16px;
-  font-size: 0.875rem;
-  color: #dccfe0;
-}
-
-.why-band .why-foot a {
-  color: var(--marigold);
-  font-weight: 650;
-  text-decoration-color: var(--marigold);
 }
 
 /* --------------------------------------------------------------------------
@@ -2410,6 +2585,14 @@ main {
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--ink-soft);
+}
+
+.zone-tags-note {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  max-width: 64ch;
 }
 
 .method-notes {
@@ -2977,39 +3160,17 @@ main {
   line-height: 1.5;
 }
 
-/* Why this AOI */
+/* Study Date comparison + per-Site year lines in the printable brief */
 
-.brief-why {
-  list-style: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2.5pt 12pt;
-  margin: 2pt 0 0;
+.brief-yearline {
+  display: block;
+  white-space: nowrap;
 }
 
-.brief-why li {
-  break-inside: avoid;
-}
-
-.brief-why h4 {
-  margin: 0 0 0.8pt;
-  font-size: 7.6pt;
+.brief-year__label {
+  display: inline-block;
+  min-width: 17pt;
   font-weight: 750;
-  line-height: 1.22;
-}
-
-.brief-why p {
-  margin: 0;
-  font-size: 6.6pt;
-  line-height: 1.25;
-}
-
-.brief-why sup {
-  margin-left: 1.5pt;
-  font-size: 6pt;
-  font-weight: 750;
-  line-height: 0;
-  vertical-align: super;
 }
 
 /* Heat Intelligence key/value list */
@@ -3113,7 +3274,6 @@ main {
 
   .brief-masthead,
   .brief-findings,
-  .brief-why,
   .brief-two-col,
   .brief-hi,
   .brief-prov-cols {
@@ -3136,14 +3296,9 @@ main {
   }
 
   .brief-p,
-  .brief-why p,
   .brief-flow .brief-p {
     font-size: 9.5pt;
     line-height: 1.4;
-  }
-
-  .brief-why h4 {
-    font-size: 10pt;
   }
 
   .brief-list,
@@ -3201,7 +3356,8 @@ main {
   }
 
   .site-head,
-  .metric {
+  .metric,
+  .site-years {
     padding-left: 16px;
     padding-right: 16px;
   }
@@ -3322,6 +3478,10 @@ main {
     text-align: left;
   }
 
+  .site-years {
+    padding: 14px 18px 18px;
+  }
+
   .lc-col {
     padding: 18px 18px 20px;
   }
@@ -3359,24 +3519,9 @@ main {
     padding: 12px 14px 14px;
   }
 
-  .why-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .why-item,
-  .why-item:nth-child(even) {
-    padding: 20px 0 22px;
-    border-left: 0;
-  }
-
   .section {
     margin-top: 58px;
     padding-top: 30px;
-  }
-
-  .why-band {
-    margin-top: 62px;
-    padding: 42px 0 44px;
   }
 
   .site-footer {
@@ -3519,19 +3664,8 @@ main {
     font-size: 1.5rem;
   }
 
-  .zone-axis {
-    margin-left: calc(116px + 8px);
-    padding-right: 52px;
-  }
-
   .footer-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .about-band,
-  .why-band {
-    padding-left: 0;
-    padding-right: 0;
   }
 
   .tile-pop {
@@ -3601,7 +3735,6 @@ main {
   }
 
   .brief-section,
-  .brief-why li,
   .brief-table tr,
   .brief-callout,
   .brief-footer,

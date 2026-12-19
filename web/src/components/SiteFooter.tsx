@@ -1,9 +1,14 @@
 import type { Meta } from '@/lib/types';
-import { cToF, fmtDate, fmtInt, fmtTimestampUtc, num } from '@/lib/format';
+import { cToF, fmtDate, fmtInt, fmtTimestampUtc, num, studyDatesLine } from '@/lib/format';
 
 export function SiteFooter({ meta }: { meta: Meta }) {
   const thresholdC = meta.exceedance_threshold_c;
   const aoi = meta.aoi;
+  const dateLabels = meta.available_dates.map((iso) => ({ iso, label: iso.slice(0, 4) }));
+  const datesLine = studyDatesLine(dateLabels);
+  const primaryLabel = fmtDate(meta.study_date, 'short');
+  const hasPrior = typeof meta.prior_credits_spent === 'number';
+  const hasTotal = typeof meta.total_credits_spent === 'number';
 
   return (
     <footer className="site-footer">
@@ -11,9 +16,9 @@ export function SiteFooter({ meta }: { meta: Meta }) {
         <div>
           <p className="footer-brand">Heat Brief PHX</p>
           <p className="footer-line">
-            A static heat decision brief for {aoi.name}, {aoi.place}. Study Date {fmtDate(meta.study_date, 'long')}. Snapshot{' '}
-            {meta.snapshot_time_local} {meta.timezone_label}. Exceedance counts hours strictly {meta.exceedance_direction}{' '}
-            {num(thresholdC, 0)} °C ({num(cToF(thresholdC), 0)} °F).
+            A static heat decision brief for {aoi.name}, {aoi.place}. Study Dates {datesLine} (primary {primaryLabel}).
+            Snapshot {meta.snapshot_time_local} {meta.timezone_label}. Exceedance counts hours strictly{' '}
+            {meta.exceedance_direction} {num(thresholdC, 0)} °C ({num(cToF(thresholdC), 0)} °F).
           </p>
         </div>
         <nav aria-label="Downloads and routes">
@@ -38,8 +43,15 @@ export function SiteFooter({ meta }: { meta: Meta }) {
         </nav>
         <div className="footer-meta">
           <p>
-            Heat data: FortyGuard API, requested once and precomputed into this static site. Credits spent:{' '}
-            {fmtInt(meta.credits_spent)}. No FortyGuard calls run when you open this page.
+            Heat data: FortyGuard API, requested once and precomputed into this static site. Credits: {fmtInt(meta.credits_spent)}{' '}
+            for this bundle
+            {hasPrior ? (
+              <>
+                , plus {fmtInt(meta.prior_credits_spent as number)} from the superseded earlier release (not used here)
+                {hasTotal ? <>, {fmtInt(meta.total_credits_spent as number)} in total</> : null}
+              </>
+            ) : null}
+            . No FortyGuard calls run when you open this page.
           </p>
           <p>
             Basemap: Esri World Light Gray Base (Esri, HERE, Garmin, © OpenStreetMap contributors, GIS User Community). Bundle

@@ -2,7 +2,7 @@
   "name": "heat-brief-phx-web",
   "version": "1.0.0",
   "private": true,
-  "description": "Static planner-facing heat decision brief for Central City South, Phoenix (Heat Brief PHX).",
+  "description": "Static planner-facing heat decision brief for Central Phoenix, Phoenix, Arizona across three Study Dates (Heat Brief PHX).",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

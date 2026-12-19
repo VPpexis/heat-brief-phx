@@ -1,227 +1,638 @@
 {
   "product": "Heat Brief PHX",
-  "schema_version": "1.0",
-  "generated_at": "2026-12-19T06:28:14Z",
+  "schema_version": "2.0",
+  "generated_at": "2026-12-19T08:53:46Z",
   "study_date": "2025-09-20",
-  "credits_spent": 54540,
-  "tile_count": 131,
-  "tile_area_km2": 1.319,
+  "available_dates": [
+    "2023-09-20",
+    "2024-09-20",
+    "2025-09-20"
+  ],
+  "credits_spent": 85820,
+  "prior_credits_spent": 54540,
+  "total_credits_spent": 140360,
+  "tile_count": 5135,
+  "tile_area_km2": 50.958,
   "snapshot_temp_c_range": [
-    38.81,
-    38.81
+    37.93,
+    38.83
   ],
   "exceedance_hours_range": [
-    11.0,
+    9.0,
     11.0
   ],
   "severity_score_range": [
-    50.0,
-    50.0
+    15.4,
+    96.0
   ],
   "bands": {
-    "High": 131
+    "Extreme": 796,
+    "High": 1577,
+    "Moderate": 1961,
+    "Low": 801
   },
-  "collapsed_features": true,
-  "distinct_clusters": 1,
+  "collapsed_features": false,
+  "distinct_clusters": 4,
   "zones": [
     {
       "id": 0,
       "label": "Hot & Persistent",
-      "tile_count": 131,
-      "mean_severity_score": 50.0
+      "tile_count": 797,
+      "mean_severity_score": 90.38
     },
     {
       "id": 1,
       "label": "Hot & Brief",
-      "tile_count": 0,
-      "mean_severity_score": null
+      "tile_count": 966,
+      "mean_severity_score": 68.62
     },
     {
       "id": 2,
       "label": "Cooler & Persistent",
-      "tile_count": 0,
-      "mean_severity_score": null
+      "tile_count": 944,
+      "mean_severity_score": 24.74
     },
     {
       "id": 3,
       "label": "Cooler & Brief",
-      "tile_count": 0,
-      "mean_severity_score": null
+      "tile_count": 2428,
+      "mean_severity_score": 39.16
+    }
+  ],
+  "observations": [
+    {
+      "study_date": "2023-09-20",
+      "label": "2023",
+      "tile_count": 5135,
+      "tile_area_km2": 50.958,
+      "snapshot_temp_c_range": [
+        36.14,
+        36.77
+      ],
+      "exceedance_hours_range": [
+        5.0,
+        6.0
+      ],
+      "severity_score_range": [
+        0.6,
+        75.5
+      ],
+      "bands": {
+        "High": 2485,
+        "Moderate": 2423,
+        "Extreme": 109,
+        "Low": 118
+      },
+      "collapsed_features": false,
+      "distinct_clusters": 4,
+      "snapshot_temperature_property": {
+        "average_temperature": 5135
+      },
+      "exceedance_value_property": {
+        "value": 5135
+      },
+      "exceedance_units": "hour",
+      "zones": [
+        {
+          "id": 0,
+          "label": "Hot & Persistent",
+          "tile_count": 1476,
+          "mean_severity_score": 68.39,
+          "mean_snapshot_temp_c": 36.7,
+          "mean_exceedance_hours": 6.0,
+          "min_severity_score": 61.3,
+          "max_severity_score": 75.5
+        },
+        {
+          "id": 1,
+          "label": "Hot & Brief",
+          "tile_count": 2700,
+          "mean_severity_score": 48.05,
+          "mean_snapshot_temp_c": 36.5,
+          "mean_exceedance_hours": 6.0,
+          "min_severity_score": 35.2,
+          "max_severity_score": 61.0
+        },
+        {
+          "id": 2,
+          "label": "Cooler & Persistent",
+          "tile_count": 841,
+          "mean_severity_score": 30.81,
+          "mean_snapshot_temp_c": 36.32,
+          "mean_exceedance_hours": 6.0,
+          "min_severity_score": 26.5,
+          "max_severity_score": 34.7
+        },
+        {
+          "id": 3,
+          "label": "Cooler & Brief",
+          "tile_count": 118,
+          "mean_severity_score": 1.18,
+          "mean_snapshot_temp_c": 36.19,
+          "mean_exceedance_hours": 5.0,
+          "min_severity_score": 0.6,
+          "max_severity_score": 3.4
+        }
+      ]
+    },
+    {
+      "study_date": "2024-09-20",
+      "label": "2024",
+      "tile_count": 5135,
+      "tile_area_km2": 50.958,
+      "snapshot_temp_c_range": [
+        34.95,
+        35.29
+      ],
+      "exceedance_hours_range": [
+        1.0,
+        4.0
+      ],
+      "severity_score_range": [
+        1.2,
+        79.1
+      ],
+      "bands": {
+        "High": 2547,
+        "Extreme": 414,
+        "Moderate": 1355,
+        "Low": 819
+      },
+      "collapsed_features": false,
+      "distinct_clusters": 4,
+      "snapshot_temperature_property": {
+        "average_temperature": 5135
+      },
+      "exceedance_value_property": {
+        "value": 5135
+      },
+      "exceedance_units": "hour",
+      "zones": [
+        {
+          "id": 0,
+          "label": "Hot & Persistent",
+          "tile_count": 2577,
+          "mean_severity_score": 48.91,
+          "mean_snapshot_temp_c": 35.13,
+          "mean_exceedance_hours": 4.0,
+          "min_severity_score": 32.4,
+          "max_severity_score": 62.2
+        },
+        {
+          "id": 1,
+          "label": "Hot & Brief",
+          "tile_count": 1700,
+          "mean_severity_score": 70.9,
+          "mean_snapshot_temp_c": 35.25,
+          "mean_exceedance_hours": 4.0,
+          "min_severity_score": 63.0,
+          "max_severity_score": 79.1
+        },
+        {
+          "id": 2,
+          "label": "Cooler & Persistent",
+          "tile_count": 620,
+          "mean_severity_score": 15.5,
+          "mean_snapshot_temp_c": 35.09,
+          "mean_exceedance_hours": 3.0,
+          "min_severity_score": 6.4,
+          "max_severity_score": 39.2
+        },
+        {
+          "id": 3,
+          "label": "Cooler & Brief",
+          "tile_count": 238,
+          "mean_severity_score": 2.51,
+          "mean_snapshot_temp_c": 35.01,
+          "mean_exceedance_hours": 1.0,
+          "min_severity_score": 1.2,
+          "max_severity_score": 4.3
+        }
+      ]
+    },
+    {
+      "study_date": "2025-09-20",
+      "label": "2025",
+      "tile_count": 5135,
+      "tile_area_km2": 50.958,
+      "snapshot_temp_c_range": [
+        37.93,
+        38.83
+      ],
+      "exceedance_hours_range": [
+        9.0,
+        11.0
+      ],
+      "severity_score_range": [
+        15.4,
+        96.0
+      ],
+      "bands": {
+        "Extreme": 796,
+        "High": 1577,
+        "Moderate": 1961,
+        "Low": 801
+      },
+      "collapsed_features": false,
+      "distinct_clusters": 4,
+      "snapshot_temperature_property": {
+        "average_temperature": 5135
+      },
+      "exceedance_value_property": {
+        "value": 5135
+      },
+      "exceedance_units": "hour",
+      "zones": [
+        {
+          "id": 0,
+          "label": "Hot & Persistent",
+          "tile_count": 797,
+          "mean_severity_score": 90.38,
+          "mean_snapshot_temp_c": 38.79,
+          "mean_exceedance_hours": 11.0,
+          "min_severity_score": 61.2,
+          "max_severity_score": 96.0
+        },
+        {
+          "id": 1,
+          "label": "Hot & Brief",
+          "tile_count": 966,
+          "mean_severity_score": 68.62,
+          "mean_snapshot_temp_c": 38.7,
+          "mean_exceedance_hours": 10.0,
+          "min_severity_score": 47.6,
+          "max_severity_score": 79.6
+        },
+        {
+          "id": 2,
+          "label": "Cooler & Persistent",
+          "tile_count": 944,
+          "mean_severity_score": 24.74,
+          "mean_snapshot_temp_c": 38.37,
+          "mean_exceedance_hours": 9.23,
+          "min_severity_score": 15.4,
+          "max_severity_score": 46.0
+        },
+        {
+          "id": 3,
+          "label": "Cooler & Brief",
+          "tile_count": 2428,
+          "mean_severity_score": 39.16,
+          "mean_snapshot_temp_c": 38.62,
+          "mean_exceedance_hours": 9.0,
+          "min_severity_score": 24.9,
+          "max_severity_score": 58.5
+        }
+      ]
     }
   ],
   "sites": [
     {
-      "id": "bethune-elementary",
-      "tile_id": "30",
-      "tile_match_method": "nearest_centroid",
-      "tile_match_distance_m": 306.7,
-      "severity_score": 50.0,
-      "severity_band": "High",
-      "zone_id": 0,
-      "zone_label": "Hot & Persistent",
-      "snapshot_temp_c": 38.81,
-      "exceedance_hours": 11.0,
-      "env": {
-        "anchor_temperature_c": 38.81,
-        "apparent_temperature_c": 40.1,
-        "wet_bulb_temperature_c": 23.0,
-        "relative_humidity_percent": 25.3,
-        "air_quality_idx": 54.5,
-        "solar_irradiance_ghi_w_m2": 771.89,
-        "elevation_m": 325.0,
-        "timezone": "GMT-7"
+      "id": "phoenix-sky-harbor-airport",
+      "name": "Phoenix Sky Harbor International Airport",
+      "role": "airport",
+      "tile_by_date": {
+        "2023-09-20": {
+          "tile_id": "430",
+          "tile_match_method": "point_in_polygon",
+          "tile_match_distance_m": 0.0
+        },
+        "2024-09-20": {
+          "tile_id": "430",
+          "tile_match_method": "point_in_polygon",
+          "tile_match_distance_m": 0.0
+        },
+        "2025-09-20": {
+          "tile_id": "430",
+          "tile_match_method": "point_in_polygon",
+          "tile_match_distance_m": 0.0
+        }
       },
-      "land_cover_buckets": {
-        "impervious_pct": 72.8,
-        "vegetation_pct": 5.2,
-        "bare_pct": 13.2,
-        "water_pct": 0.0,
-        "other_pct": 8.8
-      }
-    },
-    {
-      "id": "matthew-henson-park",
-      "tile_id": "94",
-      "tile_match_method": "point_in_polygon",
-      "tile_match_distance_m": 0.0,
-      "severity_score": 50.0,
-      "severity_band": "High",
-      "zone_id": 0,
-      "zone_label": "Hot & Persistent",
-      "snapshot_temp_c": 38.81,
-      "exceedance_hours": 11.0,
-      "env": {
-        "anchor_temperature_c": 38.81,
-        "apparent_temperature_c": 40.1,
-        "wet_bulb_temperature_c": 23.0,
-        "relative_humidity_percent": 25.3,
-        "air_quality_idx": 54.5,
-        "solar_irradiance_ghi_w_m2": 771.8,
-        "elevation_m": 328.0,
-        "timezone": "GMT-7"
+      "by_date": {
+        "2023-09-20": {
+          "tile_id": "430",
+          "snapshot_temp_c": 36.46,
+          "exceedance_hours": 6.0,
+          "severity_score": 43.3,
+          "severity_band": "Moderate",
+          "zone_id": 1,
+          "zone_label": "Hot & Brief"
+        },
+        "2024-09-20": {
+          "tile_id": "430",
+          "snapshot_temp_c": 35.07,
+          "exceedance_hours": 4.0,
+          "severity_score": 33.5,
+          "severity_band": "Moderate",
+          "zone_id": 0,
+          "zone_label": "Hot & Persistent"
+        },
+        "2025-09-20": {
+          "tile_id": "430",
+          "snapshot_temp_c": 38.25,
+          "exceedance_hours": 10.0,
+          "severity_score": 38.1,
+          "severity_band": "Moderate",
+          "zone_id": 2,
+          "zone_label": "Cooler & Persistent"
+        }
       },
-      "land_cover_buckets": {
-        "impervious_pct": 42.5,
-        "vegetation_pct": 47.4,
-        "bare_pct": 8.7,
-        "water_pct": 0.0,
-        "other_pct": 1.4
-      }
-    },
-    {
-      "id": "buckeye-central-station",
-      "tile_id": "44",
-      "tile_match_method": "point_in_polygon",
-      "tile_match_distance_m": 0.0,
-      "severity_score": 50.0,
-      "severity_band": "High",
-      "zone_id": 0,
-      "zone_label": "Hot & Persistent",
-      "snapshot_temp_c": 38.81,
-      "exceedance_hours": 11.0,
       "env": {
-        "anchor_temperature_c": 38.81,
+        "anchor_temperature_c": 38.25,
         "apparent_temperature_c": 39.7,
         "wet_bulb_temperature_c": 22.7,
         "relative_humidity_percent": 24.9,
         "air_quality_idx": 54.5,
-        "solar_irradiance_ghi_w_m2": 771.76,
-        "elevation_m": 330.0,
+        "solar_irradiance_ghi_w_m2": 771.31,
+        "elevation_m": 342.0,
         "timezone": "GMT-7"
       },
-      "land_cover_buckets": null
+      "land_cover_image_url": "/data/satellite/phoenix-sky-harbor-airport.png",
+      "land_cover_buckets": {
+        "impervious_pct": 0.0,
+        "vegetation_pct": 0.0,
+        "bare_pct": 0.0,
+        "water_pct": 0.0,
+        "other_pct": 100.0
+      }
+    },
+    {
+      "id": "arizona-state-capitol",
+      "name": "Arizona State Capitol",
+      "role": "capitol",
+      "tile_by_date": {
+        "2023-09-20": {
+          "tile_id": "2002",
+          "tile_match_method": "point_in_polygon",
+          "tile_match_distance_m": 0.0
+        },
+        "2024-09-20": {
+          "tile_id": "2002",
+          "tile_match_method": "point_in_polygon",
+          "tile_match_distance_m": 0.0
+        },
+        "2025-09-20": {
+          "tile_id": "2002",
+          "tile_match_method": "point_in_polygon",
+          "tile_match_distance_m": 0.0
+        }
+      },
+      "by_date": {
+        "2023-09-20": {
+          "tile_id": "2002",
+          "snapshot_temp_c": 36.74,
+          "exceedance_hours": 6.0,
+          "severity_score": 72.3,
+          "severity_band": "High",
+          "zone_id": 0,
+          "zone_label": "Hot & Persistent"
+        },
+        "2024-09-20": {
+          "tile_id": "2002",
+          "snapshot_temp_c": 35.17,
+          "exceedance_hours": 4.0,
+          "severity_score": 59.6,
+          "severity_band": "High",
+          "zone_id": 0,
+          "zone_label": "Hot & Persistent"
+        },
+        "2025-09-20": {
+          "tile_id": "2002",
+          "snapshot_temp_c": 38.82,
+          "exceedance_hours": 11.0,
+          "severity_score": 95.0,
+          "severity_band": "Extreme",
+          "zone_id": 0,
+          "zone_label": "Hot & Persistent"
+        }
+      },
+      "env": {
+        "anchor_temperature_c": 38.82,
+        "apparent_temperature_c": 40.1,
+        "wet_bulb_temperature_c": 23.0,
+        "relative_humidity_percent": 25.3,
+        "air_quality_idx": 54.5,
+        "solar_irradiance_ghi_w_m2": 771.81,
+        "elevation_m": 335.0,
+        "timezone": "GMT-7"
+      },
+      "land_cover_image_url": "/data/satellite/arizona-state-capitol.png",
+      "land_cover_buckets": {
+        "impervious_pct": 88.7,
+        "vegetation_pct": 8.4,
+        "bare_pct": 2.7,
+        "water_pct": 0.0,
+        "other_pct": 0.2
+      }
+    },
+    {
+      "id": "enchanted-island",
+      "name": "Enchanted Island Amusement Park",
+      "role": "amusement_park",
+      "tile_by_date": {
+        "2023-09-20": {
+          "tile_id": "4683",
+          "tile_match_method": "point_in_polygon",
+          "tile_match_distance_m": 0.0
+        },
+        "2024-09-20": {
+          "tile_id": "4683",
+          "tile_match_method": "point_in_polygon",
+          "tile_match_distance_m": 0.0
+        },
+        "2025-09-20": {
+          "tile_id": "4683",
+          "tile_match_method": "point_in_polygon",
+          "tile_match_distance_m": 0.0
+        }
+      },
+      "by_date": {
+        "2023-09-20": {
+          "tile_id": "4683",
+          "snapshot_temp_c": 36.69,
+          "exceedance_hours": 6.0,
+          "severity_score": 68.0,
+          "severity_band": "High",
+          "zone_id": 0,
+          "zone_label": "Hot & Persistent"
+        },
+        "2024-09-20": {
+          "tile_id": "4683",
+          "snapshot_temp_c": 35.09,
+          "exceedance_hours": 4.0,
+          "severity_score": 38.4,
+          "severity_band": "Moderate",
+          "zone_id": 0,
+          "zone_label": "Hot & Persistent"
+        },
+        "2025-09-20": {
+          "tile_id": "4683",
+          "snapshot_temp_c": 38.72,
+          "exceedance_hours": 9.0,
+          "severity_score": 51.5,
+          "severity_band": "High",
+          "zone_id": 3,
+          "zone_label": "Cooler & Brief"
+        }
+      },
+      "env": {
+        "anchor_temperature_c": 38.72,
+        "apparent_temperature_c": 39.3,
+        "wet_bulb_temperature_c": 22.5,
+        "relative_humidity_percent": 24.6,
+        "air_quality_idx": 54.5,
+        "solar_irradiance_ghi_w_m2": 771.47,
+        "elevation_m": 334.0,
+        "timezone": "GMT-7"
+      },
+      "land_cover_image_url": "/data/satellite/enchanted-island.png",
+      "land_cover_buckets": {
+        "impervious_pct": 33.2,
+        "vegetation_pct": 65.2,
+        "bare_pct": 0.0,
+        "water_pct": 0.0,
+        "other_pct": 1.6
+      }
     }
   ],
   "heat_intelligence": {
     "anchor": {
-      "tile_id": "0",
-      "lat": 33.433951,
-      "lon": -112.088005,
+      "tile_id": "84",
+      "lat": 33.429677,
+      "lon": -112.081845,
       "temp_f": 101.9
     },
     "status": "ok",
     "error": null,
     "pdf_path": "web/public/downloads/fortyguard-heat-intelligence-report.pdf",
-    "pdf_bytes": 912133
+    "pdf_bytes": 795644
   },
   "satellite_images": {
-    "bethune-elementary": {
-      "path": "web/public/data/satellite/bethune-elementary.png",
-      "bytes": 120425,
-      "sha256": "4286f965d4e272d900f3d2e53a1510ac58c45b9943af6aaf400ace20e0a47c62",
+    "phoenix-sky-harbor-airport": {
+      "path": "web/public/data/satellite/phoenix-sky-harbor-airport.png",
+      "bytes": 91729,
+      "sha256": "d2b25e8b148e5ed6cd1d7995ec85e482fa35d1ffe2048bf014e592d3aeb92a32",
       "dimensions": {
         "width": 395,
         "height": 395
       }
     },
-    "matthew-henson-park": {
-      "path": "web/public/data/satellite/matthew-henson-park.png",
-      "bytes": 117447,
-      "sha256": "acea3bb412ad91f88c1e64c6e556fad3a78b6cd8c2d9b07f938fc5b6f8fd2a58",
+    "arizona-state-capitol": {
+      "path": "web/public/data/satellite/arizona-state-capitol.png",
+      "bytes": 94220,
+      "sha256": "d05397368b086ac2ae797e83eecf115930de56610a65da3f1676a812e6bc7fcf",
+      "dimensions": {
+        "width": 395,
+        "height": 395
+      }
+    },
+    "enchanted-island": {
+      "path": "web/public/data/satellite/enchanted-island.png",
+      "bytes": 127098,
+      "sha256": "daec89467bb227b339a985bde957a934e8e06fc4821ba08ccc6d67ff49a007ea",
       "dimensions": {
         "width": 395,
         "height": 395
       }
     }
   },
+  "satellite_failures": {},
   "provenance": {
-    "heatmap_snapshot": {
-      "activity_id": "49473a6a-a9a7-4fb3-a8d2-155823791884",
-      "credits": 4220,
-      "fetched_at": "2026-12-19T06:07:02Z"
-    },
-    "heatmap_exceedance": {
-      "activity_id": "d5f3ccc4-5443-4617-bc46-96fc213a27ca",
-      "credits": 4220,
-      "fetched_at": "2026-12-19T06:09:03Z"
-    },
+    "heatmaps": [
+      {
+        "study_date": "2023-09-20",
+        "snapshot": {
+          "activity_id": "9b36e3ca-6c63-41e4-9450-fe72fb6ce011",
+          "credits": 4220,
+          "fetched_at": "2026-12-19T08:25:51Z"
+        },
+        "exceedance": {
+          "activity_id": "440c84d6-29da-4f93-b116-b4b1aeeab69d",
+          "credits": 4220,
+          "fetched_at": "2026-12-19T08:26:15Z"
+        }
+      },
+      {
+        "study_date": "2024-09-20",
+        "snapshot": {
+          "activity_id": "3ce1e9b0-12e5-4d69-8c7c-3a77f4d4a30b",
+          "credits": 4220,
+          "fetched_at": "2026-12-19T08:26:52Z"
+        },
+        "exceedance": {
+          "activity_id": "90a22550-927d-4905-8546-35f79d315c3e",
+          "credits": 4220,
+          "fetched_at": "2026-12-19T08:27:28Z"
+        }
+      },
+      {
+        "study_date": "2025-09-20",
+        "snapshot": {
+          "activity_id": "6ed310ca-f779-41c5-be24-b2364a1b77c2",
+          "credits": 4220,
+          "fetched_at": "2026-12-19T08:27:52Z"
+        },
+        "exceedance": {
+          "activity_id": "65ee8e2f-0764-41c8-8472-d14d7d7d5f18",
+          "credits": 4220,
+          "fetched_at": "2026-12-19T08:28:27Z"
+        }
+      }
+    ],
     "env_params": [
       {
-        "site_id": "bethune-elementary",
-        "activity_id": "247ff93f-7446-46f7-9ba1-7a38142f3d2c",
+        "site_id": "phoenix-sky-harbor-airport",
+        "activity_id": "ec6d4bc3-6f20-4274-b0a1-f02b6f51f3cd",
         "credits": 2900,
-        "fetched_at": "2026-12-19T06:10:48Z"
+        "fetched_at": "2026-12-19T08:28:36Z"
       },
       {
-        "site_id": "matthew-henson-park",
-        "activity_id": "027bd971-cec9-4da0-9bd9-139e24ee218e",
+        "site_id": "arizona-state-capitol",
+        "activity_id": "53270384-9888-417e-98d0-80f463446e6f",
         "credits": 2900,
-        "fetched_at": "2026-12-19T06:18:51Z"
+        "fetched_at": "2026-12-19T08:28:45Z"
       },
       {
-        "site_id": "buckeye-central-station",
-        "activity_id": "c688b2e4-ebc7-46a4-9cf1-fcf7e61b0c9a",
+        "site_id": "enchanted-island",
+        "activity_id": "366d332c-b4dc-4dd1-bd20-05d6d9802260",
         "credits": 2900,
-        "fetched_at": "2026-12-19T06:19:01Z"
+        "fetched_at": "2026-12-19T08:28:48Z"
       }
     ],
     "satellite": [
       {
-        "site_id": "bethune-elementary",
-        "activity_id": "c5bcc561-3341-41c2-b04a-60daeb20f8a2",
+        "site_id": "phoenix-sky-harbor-airport",
+        "activity_id": "5ef425be-14ad-437c-9147-aadbf29cb997",
         "credits": 14400,
-        "fetched_at": "2026-12-19T06:11:31Z"
+        "fetched_at": "2026-12-19T08:28:58Z"
       },
       {
-        "site_id": "matthew-henson-park",
-        "activity_id": "14d5cff8-7ae2-4bbf-ae13-436a23ac710a",
+        "site_id": "arizona-state-capitol",
+        "activity_id": "3788fe9c-2789-42f7-b83a-2042ede8e9d1",
         "credits": 14400,
-        "fetched_at": "2026-12-19T06:19:11Z"
+        "fetched_at": "2026-12-19T08:29:07Z"
+      },
+      {
+        "site_id": "enchanted-island",
+        "activity_id": "2759da40-0887-4837-94fb-29fafb6e5056",
+        "credits": 14400,
+        "fetched_at": "2026-12-19T08:29:18Z"
       }
     ],
     "heat_intelligence": {
-      "activity_id": "a54e16bb-2ce8-4c7a-9682-d7bafef01a2c",
+      "activity_id": "567a4e24-55b3-4ac4-be7e-19b69f873ed0",
       "credits": 8600,
-      "fetched_at": "2026-12-19T06:23:43Z"
+      "fetched_at": "2026-12-19T08:33:38Z"
     }
   },
   "files_written": [
     "data/derived/heat-brief-phx.json",
     "web/public/data/heat-brief-phx.json",
-    "web/public/data/satellite/bethune-elementary.png",
-    "web/public/data/satellite/matthew-henson-park.png",
+    "web/public/data/satellite/phoenix-sky-harbor-airport.png",
+    "web/public/data/satellite/arizona-state-capitol.png",
+    "web/public/data/satellite/enchanted-island.png",
     "web/public/downloads/fortyguard-heat-intelligence-report.pdf",
-    "data/raw/heat_intelligence/1624c09c082f0e6e1835b97eb2da00ece2ea01ef8bb8a6fa2ad3cccc364a4303.pdf",
+    "data/raw/heat_intelligence/e1d7bca5b90b0602c0035390c42bc5abfb17a94950f008bfb84457438fd2328c.pdf",
     "data/derived/summary.json"
   ]
 }

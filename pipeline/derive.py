@@ -1,6 +1,7 @@
 """Derivation rules for Heat Brief PHX (see docs/data-contract.md).
 
-Turns cached FortyGuard responses into the final bundle:
+Turns cached FortyGuard responses into the schema v2.0 bundle (three Study
+Dates, computed independently per date):
 
 * Heat Severity Score  - equal-weight mean of average-rank percentiles of
   Snapshot temperature and Exceedance hours across the AOI tiles.
@@ -835,11 +836,14 @@ def anchor_temperature_f(snapshot_temp_c: float) -> float:
     return round(snapshot_temp_c * 9.0 / 5.0 + 32.0, 1)
 
 
+# ---------------------------------------------------------------------------
+# Bundle assembly
+# ---------------------------------------------------------------------------
 def build_bundle(
     *,
     generated_at: str,
-    tile_layer: dict,
-    site_locations: dict[str, dict],
+    observations: list[dict],
+    site_locations_by_date: dict[str, dict[str, dict]],
     env_by_site: dict[str, dict],
     land_cover_by_site: dict[str, dict | None],
     heat_intelligence: dict | None,
@@ -847,13 +851,48 @@ def build_bundle(
     credits_spent: int,
     extra_limitations: list[str] | None = None,
 ) -> dict:
-    tiles = tile_layer["tiles"]
-    tiles_by_id = {t["id"]: t for t in tiles}
+    """Assemble the schema v2.0 bundle.
+
+    ``observations`` is a list of ``{"study_date": str, "tile_layer": dict}``
+    entries (one per Study Date). Top-level ``tiles`` and ``zones`` mirror the
+    primary (2025-09-20) observation exactly.
+    """
+    ordered = sorted(observations, key=lambda o: str(o["study_date"]))
+    dates = [o["study_date"] for o in ordered]
+    if dates != list(spec.STUDY_DATES):
+        raise DataAnomaly(f"observations must cover {spec.STUDY_DATES} in ascending order, got {dates}")
+
+    obs_out: list[dict] = []
+    for o in ordered:
+        date = o["study_date"]
+        layer = o["tile_layer"]
+        obs_out.append(
+            {
+                "study_date": date,
+                "label": spec.STUDY_DATE_LABELS[date],
+                "tiles": copy.deepcopy(layer["tiles"]),
+                "zones": copy.deepcopy(layer["zones"]),
+            }
+        )
+    primary_obs = next(o for o in obs_out if o["study_date"] == spec.STUDY_DATE)
+    tiles_by_date = {o["study_date"]: {t["id"]: t for t in o["tiles"]} for o in obs_out}
 
     sites_out: list[dict] = []
     for s in spec.SITES:
-        loc = site_locations[s["id"]]
-        t = tiles_by_id[loc["tile_id"]]
+        by_date: dict[str, dict] = {}
+        for date in spec.STUDY_DATES:
+            loc = site_locations_by_date[date][s["id"]]
+            t = tiles_by_date[date][loc["tile_id"]]
+            by_date[date] = {
+                "tile_id": t["id"],
+                "snapshot_temp_c": t["snapshot_temp_c"],
+                "exceedance_hours": t["exceedance_hours"],
+                "severity_score": t["severity_score"],
+                "severity_band": t["severity_band"],
+                "zone_id": t["zone_id"],
+                "zone_label": t["zone_label"],
+            }
+        p = by_date[spec.STUDY_DATE]
         sites_out.append(
             {
                 "id": s["id"],
@@ -862,15 +901,16 @@ def build_bundle(
                 "role_label": s["role_label"],
                 "address": s["address"],
                 "coordinates": {"lat": s["coordinates"]["lat"], "lon": s["coordinates"]["lon"]},
-                "tile_id": t["id"],
-                "severity_score": t["severity_score"],
-                "severity_band": t["severity_band"],
-                "zone_id": t["zone_id"],
-                "zone_label": t["zone_label"],
-                "snapshot_temp_c": t["snapshot_temp_c"],
-                "exceedance_hours": t["exceedance_hours"],
+                "tile_id": p["tile_id"],
+                "severity_score": p["severity_score"],
+                "severity_band": p["severity_band"],
+                "zone_id": p["zone_id"],
+                "zone_label": p["zone_label"],
+                "snapshot_temp_c": p["snapshot_temp_c"],
+                "exceedance_hours": p["exceedance_hours"],
                 "env": copy.deepcopy(env_by_site[s["id"]]),
                 "land_cover": copy.deepcopy(land_cover_by_site.get(s["id"])),
+                "by_date": by_date,
             }
         )
 
@@ -885,12 +925,15 @@ def build_bundle(
         "generated_at": generated_at,
         "methodology_version": spec.METHODOLOGY_VERSION,
         "study_date": spec.STUDY_DATE,
+        "available_dates": list(spec.STUDY_DATES),
         "timezone": spec.TIMEZONE,
         "timezone_label": spec.TIMEZONE_LABEL,
         "snapshot_time_local": spec.SNAPSHOT_TIME_LOCAL,
         "exceedance_threshold_c": spec.EXCEEDANCE_THRESHOLD_C,
         "exceedance_direction": spec.EXCEEDANCE_DIRECTION,
         "credits_spent": credits_spent,
+        "prior_credits_spent": spec.PRIOR_CREDITS_SPENT,
+        "total_credits_spent": credits_spent + spec.PRIOR_CREDITS_SPENT,
         "aoi": copy.deepcopy(spec.AOI),
         "links": {
             "json_brief": "/data/heat-brief-phx.json",
@@ -918,62 +961,135 @@ def build_bundle(
 
     return {
         "meta": meta,
-        "tiles": tiles,
-        "zones": tile_layer["zones"],
+        "observations": obs_out,
+        "tiles": copy.deepcopy(primary_obs["tiles"]),
+        "zones": copy.deepcopy(primary_obs["zones"]),
         "sites": sites_out,
         "reference_points": copy.deepcopy(spec.REFERENCE_POINTS),
         "heat_intelligence": hi_block,
-        "context": copy.deepcopy(spec.CONTEXT),
         "methodology": copy.deepcopy(spec.METHODOLOGY),
     }
 
 
-def dynamic_limitations(tile_layer: dict, site_locations: dict[str, dict]) -> list[str]:
+def dynamic_limitations(
+    observations: list[dict],
+    site_locations_by_date: dict[str, dict[str, dict]],
+    satellite_failures: dict[str, str] | None = None,
+    land_cover_by_site: dict[str, dict | None] | None = None,
+) -> list[str]:
     """Factual, data-derived caveats about this specific run (appended to meta.limitations)."""
     out: list[str] = []
-    tiles = tile_layer["tiles"]
-    diag = tile_layer["diagnostics"]
-    n = len(tiles)
-    if diag.get("collapsed"):
-        temp_vals = sorted({t["snapshot_temp_c"] for t in tiles})
-        exc_vals = sorted({t["exceedance_hours"] for t in tiles})
-        scores = sorted({t["severity_score"] for t in tiles})
-        bands = sorted({t["severity_band"] for t in tiles})
-        populated = [z for z in tile_layer["zones"] if z["tile_count"] > 0]
-        out.append(
-            "Data coverage: for this AOI and Study Date the FortyGuard heatmaps returned a single catalog-cell "
-            f"value on every tile (Snapshot {', '.join(f'{v:g} °C' for v in temp_vals)}; Exceedance "
-            f"{', '.join(f'{v:g} h' for v in exc_vals)}), so every tile has Heat Severity Score "
-            f"{', '.join(f'{v:g}' for v in scores)} ({'/'.join(bands)}) and only {len(populated)} of 4 Heat Zones "
-            f"(zone {populated[0]['id']} \u201c{populated[0]['label']}\u201d) contains tiles; the remaining zones have "
-            "tile_count 0 and null summaries. Tile-to-tile heat differences are not resolved for this AOI and Study Date."
-        )
-    fallback_sites = [(sid, loc) for sid, loc in site_locations.items() if loc.get("method") != "point_in_polygon"]
-    if fallback_sites:
-        names = {s["id"]: s["name"] for s in spec.SITES}
-        parts = [
-            f"{names.get(sid, sid)} (nearest tile {loc['tile_id']} centroid, ~{loc['distance_m']:.0f} m away)"
-            for sid, loc in fallback_sites
-        ]
-        if len(parts) == 1:
-            who = f"{parts[0]} lies outside tile coverage, so its Site heat values come from the nearest tile centroid"
-        else:
-            who = (
-                "; ".join(parts)
-                + " lie outside tile coverage, so their Site heat values come from the nearest tile centroid"
+    names = {s["id"]: s["name"] for s in spec.SITES}
+    for obs in observations:
+        date = obs["study_date"]
+        tile_layer = obs["tile_layer"]
+        tiles = tile_layer["tiles"]
+        diag = tile_layer["diagnostics"]
+        n = len(tiles)
+        if diag.get("collapsed"):
+            temp_vals = sorted({t["snapshot_temp_c"] for t in tiles})
+            exc_vals = sorted({t["exceedance_hours"] for t in tiles})
+            scores = sorted({t["severity_score"] for t in tiles})
+            bands = sorted({t["severity_band"] for t in tiles})
+            populated = [z for z in tile_layer["zones"] if z["tile_count"] > 0]
+            pop_desc = ", ".join(f"zone {z['id']} \u201c{z['label']}\u201d" for z in populated)
+            out.append(
+                f"Data coverage ({date}): the FortyGuard heatmaps returned a single catalog-cell value on every tile "
+                f"(Snapshot {', '.join(f'{v:g} \u00b0C' for v in temp_vals)}; Exceedance "
+                f"{', '.join(f'{v:g} h' for v in exc_vals)}), so every tile has Heat Severity Score "
+                f"{', '.join(f'{v:g}' for v in scores)} ({'/'.join(bands)}) and only {len(populated)} of 4 Heat Zones "
+                f"({pop_desc}) contain tiles; the remaining zones have tile_count 0 and null summaries. "
+                f"Tile-to-tile heat differences are not resolved for this Study Date ({date})."
             )
-        out.append(
-            f"Data coverage: the heatmap returned {n} tiles covering about {diag['tile_area_km2']:g} km² of the "
-            f"AOI's ~{spec.AOI['approximate_area_km2']:g} km² (the western edge of the AOI has no tiles). "
-            + who
-            + " (methodology fallback) and may not reflect conditions at the Site itself."
-        )
+        locs = site_locations_by_date.get(date, {})
+        fallback_sites = [(sid, loc) for sid, loc in locs.items() if loc.get("method") != "point_in_polygon"]
+        coverage_short = float(diag.get("tile_area_km2") or 0.0) < 0.95 * spec.AOI["approximate_area_km2"]
+        if fallback_sites or coverage_short:
+            parts = [
+                f"{names.get(sid, sid)} (nearest tile {loc['tile_id']} centroid, ~{loc['distance_m']:.0f} m away)"
+                for sid, loc in fallback_sites
+            ]
+            msg = (
+                f"Data coverage ({date}): the heatmap returned {n} tiles covering about {diag['tile_area_km2']:g} km\u00b2 "
+                f"of the AOI's ~{spec.AOI['approximate_area_km2']:g} km\u00b2"
+            )
+            if fallback_sites:
+                if len(parts) == 1:
+                    who = (
+                        f"{parts[0]} lies outside tile coverage on this Study Date, so its Site heat values come "
+                        "from the nearest tile centroid"
+                    )
+                else:
+                    who = (
+                        "; ".join(parts)
+                        + " lie outside tile coverage on this Study Date, so their Site heat values come from the "
+                        "nearest tile centroid"
+                    )
+                msg += f". {who} (methodology fallback) and may not reflect conditions at the Site itself."
+            else:
+                msg += "; all three Sites fall inside returned tiles, and the returned tiles do not fill the full rectangle."
+            out.append(msg)
+    if satellite_failures:
+        for sid, reason in satellite_failures.items():
+            out.append(
+                f"Data coverage: the satellite request for {names.get(sid, sid)} did not complete ({reason}); "
+                "its land_cover is null and no satellite image is available for that Site."
+            )
+    if land_cover_by_site:
+        for s in spec.SITES:
+            lc = land_cover_by_site.get(s["id"])
+            if not isinstance(lc, dict):
+                continue
+            segs = lc.get("segments") if isinstance(lc.get("segments"), dict) else {}
+            unknown = []
+            for label, pct in segs.items():
+                key = " ".join(str(label).strip().lower().split())
+                if key not in spec.BUCKET_LABELS:
+                    unknown.append((str(label), pct))
+            if unknown:
+                parts = ", ".join(f"\u201c{label}\u201d ({float(pct):g}%)" for label, pct in unknown)
+                other_pct = (lc.get("buckets") or {}).get("other_pct")
+                out.append(
+                    f"Land cover: for {s['name']} the satellite segmentation returned open-vocabulary labels outside "
+                    f"the fixed bucket classes: {parts}; per the bucket rules these are counted in other_pct"
+                    + (f", which is {other_pct:g}% for this Site." if isinstance(other_pct, (int, float)) else ".")
+                )
     return out
 
 
 # ---------------------------------------------------------------------------
 # Validation
 # ---------------------------------------------------------------------------
+LEGACY_TOKENS = ("central city south", "bethune", "henson", "buckeye", "transit", "why_this_aoi")
+ENV_KEYS = [
+    "anchor_temperature_c",
+    "apparent_temperature_c",
+    "wet_bulb_temperature_c",
+    "relative_humidity_percent",
+    "air_quality_idx",
+    "solar_irradiance_ghi_w_m2",
+    "elevation_m",
+    "timezone",
+]
+ENV_NUMERIC_KEYS = [
+    "anchor_temperature_c",
+    "apparent_temperature_c",
+    "wet_bulb_temperature_c",
+    "relative_humidity_percent",
+    "air_quality_idx",
+    "solar_irradiance_ghi_w_m2",
+    "elevation_m",
+]
+TILE_METRIC_KEYS = (
+    "snapshot_temp_c",
+    "exceedance_hours",
+    "severity_score",
+    "severity_band",
+    "zone_id",
+    "zone_label",
+)
+
+
 def _check_finite(obj: Any, path: str, issues: list[str]) -> None:
     if isinstance(obj, float):
         if not math.isfinite(obj):
@@ -986,8 +1102,79 @@ def _check_finite(obj: Any, path: str, issues: list[str]) -> None:
             _check_finite(v, f"{path}[{i}]", issues)
 
 
+def _validate_tile_layer(tiles: Any, zones: Any, date: str, issues: list[str]) -> None:
+    bands_ok = {"Low", "Moderate", "High", "Extreme"}
+    bounds = spec.AOI["bounds"]
+    tol = 0.005
+    if not isinstance(tiles, list) or not tiles:
+        issues.append(f"observation {date}: tiles is empty")
+        tiles = []
+    tile_ids: set = set()
+    for t in tiles:
+        if not isinstance(t, dict):
+            issues.append(f"observation {date}: tile entry is not an object")
+            continue
+        tid = t.get("id")
+        for k in ("id", "centroid", "geometry", "snapshot_temp_c", "exceedance_hours", "severity_score", "severity_band", "zone_id", "zone_label"):
+            if k not in t:
+                issues.append(f"observation {date} tile {tid} missing {k!r}")
+                break
+        if tid in tile_ids:
+            issues.append(f"observation {date} duplicate tile id {tid!r}")
+        tile_ids.add(tid)
+        if t.get("severity_band") not in bands_ok:
+            issues.append(f"observation {date} tile {tid} invalid band {t.get('severity_band')!r}")
+        zid = t.get("zone_id")
+        if not isinstance(zid, int) or isinstance(zid, bool) or not (0 <= zid <= 3):
+            issues.append(f"observation {date} tile {tid} invalid zone_id")
+        elif t.get("zone_label") != ZONE_LABELS[zid]:
+            issues.append(f"observation {date} tile {tid} zone_label does not match zone_id")
+        c = t.get("centroid") or {}
+        lon, lat = c.get("lon"), c.get("lat")
+        if not (isinstance(lon, (int, float)) and isinstance(lat, (int, float))):
+            issues.append(f"observation {date} tile {tid} centroid malformed: {c}")
+        elif not (bounds["west"] - tol <= lon <= bounds["east"] + tol and bounds["south"] - tol <= lat <= bounds["north"] + tol):
+            issues.append(f"observation {date} tile {tid} centroid out of AOI bounds: {c}")
+        for k in ("snapshot_temp_c", "exceedance_hours", "severity_score"):
+            v = t.get(k)
+            if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(float(v)):
+                issues.append(f"observation {date} tile {tid} {k} not numeric")
+        sc = t.get("severity_score")
+        if isinstance(sc, (int, float)) and not isinstance(sc, bool) and not (0.0 <= float(sc) <= 100.0):
+            issues.append(f"observation {date} tile {tid} severity_score out of 0..100")
+
+    if not isinstance(zones, list) or len(zones) != 4:
+        issues.append(f"observation {date}: zones must have 4 entries")
+        return
+    for i, z in enumerate(zones):
+        if not isinstance(z, dict):
+            issues.append(f"observation {date}: zone #{i} is not an object")
+            continue
+        if z.get("id") != i or z.get("label") != ZONE_LABELS[i]:
+            issues.append(f"observation {date}: zone #{i} id/label mismatch: {z.get('id')}/{z.get('label')}")
+        for k in ("tile_count", "mean_severity_score", "mean_snapshot_temp_c", "mean_exceedance_hours", "min_severity_score", "max_severity_score"):
+            if k not in z:
+                issues.append(f"observation {date}: zone {i} missing {k!r}")
+        tc = z.get("tile_count")
+        if not isinstance(tc, int) or isinstance(tc, bool) or tc < 0:
+            issues.append(f"observation {date}: zone {i} tile_count invalid: {tc!r}")
+            continue
+        summary_keys = ("mean_severity_score", "mean_snapshot_temp_c", "mean_exceedance_hours", "min_severity_score", "max_severity_score")
+        if tc == 0:
+            for k in summary_keys:
+                if z.get(k) is not None:
+                    issues.append(f"observation {date}: empty zone {i} must have null {k}")
+        else:
+            for k in summary_keys:
+                v = z.get(k)
+                if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(float(v)):
+                    issues.append(f"observation {date}: populated zone {i} {k} not numeric")
+    if sum(int(z.get("tile_count") or 0) for z in zones if isinstance(z, dict)) != len(tiles):
+        issues.append(f"observation {date}: zone tile_count sum != tile count")
+
+
 def validate_bundle(bundle: dict, root, *, expect_report: bool = True) -> list[str]:
-    """Validate the bundle against docs/data-contract.md. Returns a list of problems (empty = OK)."""
+    """Validate the bundle against docs/data-contract.md (schema v2.0). Returns problems (empty = OK)."""
     from pathlib import Path
 
     root = Path(root)
@@ -1003,10 +1190,12 @@ def validate_bundle(bundle: dict, root, *, expect_report: bool = True) -> list[s
         issues.append(f"bundle is not strict JSON serialisable: {exc}")
     _check_finite(bundle, "bundle", issues)
 
-    required_top = ["meta", "tiles", "zones", "sites", "reference_points", "heat_intelligence", "context", "methodology"]
+    required_top = ["meta", "observations", "tiles", "zones", "sites", "reference_points", "heat_intelligence", "methodology"]
     for k in required_top:
         if k not in bundle:
             issues.append(f"missing top-level key {k!r}")
+    if "context" in bundle:
+        issues.append("legacy top-level key 'context' must not be present in schema v2.0")
 
     meta = bundle.get("meta") or {}
     for k in (
@@ -1015,12 +1204,15 @@ def validate_bundle(bundle: dict, root, *, expect_report: bool = True) -> list[s
         "generated_at",
         "methodology_version",
         "study_date",
+        "available_dates",
         "timezone",
         "timezone_label",
         "snapshot_time_local",
         "exceedance_threshold_c",
         "exceedance_direction",
         "credits_spent",
+        "prior_credits_spent",
+        "total_credits_spent",
         "aoi",
         "links",
         "provenance",
@@ -1031,12 +1223,20 @@ def validate_bundle(bundle: dict, root, *, expect_report: bool = True) -> list[s
             issues.append(f"meta missing {k!r}")
     if meta.get("product") != "Heat Brief PHX":
         issues.append("meta.product mismatch")
-    if meta.get("schema_version") != "1.0":
+    if meta.get("schema_version") != "2.0":
         issues.append("meta.schema_version mismatch")
+    if meta.get("methodology_version") != "2.0":
+        issues.append("meta.methodology_version mismatch")
     if meta.get("study_date") != "2025-09-20":
         issues.append("meta.study_date mismatch")
+    if meta.get("available_dates") != list(spec.STUDY_DATES):
+        issues.append("meta.available_dates mismatch")
+    if meta.get("timezone") != spec.TIMEZONE:
+        issues.append("meta.timezone mismatch")
     if meta.get("timezone_label") != "MST (UTC\u22127)":
         issues.append("meta.timezone_label mismatch")
+    if meta.get("snapshot_time_local") != "14:00":
+        issues.append("meta.snapshot_time_local mismatch")
     if meta.get("exceedance_threshold_c") != 35 or meta.get("exceedance_direction") != "above":
         issues.append("exceedance threshold/direction mismatch")
     if meta.get("links") != {
@@ -1045,188 +1245,307 @@ def validate_bundle(bundle: dict, root, *, expect_report: bool = True) -> list[s
         "heat_intelligence_report": "/downloads/fortyguard-heat-intelligence-report.pdf",
     }:
         issues.append("meta.links mismatch")
-    aoi = meta.get("aoi") or {}
-    if aoi.get("bounds") != {"west": -112.0925, "east": -112.0728, "south": 33.432, "north": 33.4415}:
-        issues.append("meta.aoi.bounds mismatch")
-    if aoi.get("center") != {"lat": 33.4368, "lon": -112.0827}:
-        issues.append("meta.aoi.center mismatch")
+    if meta.get("citations") != []:
+        issues.append("meta.citations must be [] in v2.0")
+    if not isinstance(meta.get("prior_credits_spent"), int) or meta.get("prior_credits_spent") != spec.PRIOR_CREDITS_SPENT:
+        issues.append("meta.prior_credits_spent mismatch")
+    if isinstance(meta.get("credits_spent"), int) and isinstance(meta.get("prior_credits_spent"), int):
+        if meta.get("total_credits_spent") != meta["credits_spent"] + meta["prior_credits_spent"]:
+            issues.append("meta.total_credits_spent != credits_spent + prior_credits_spent")
 
-    # provenance
+    expected_aoi = spec.AOI
+    aoi = meta.get("aoi") or {}
+    if aoi.get("id") != expected_aoi["id"]:
+        issues.append("meta.aoi.id mismatch")
+    if aoi.get("name") != expected_aoi["name"] or aoi.get("place") != expected_aoi["place"]:
+        issues.append("meta.aoi.name/place mismatch")
+    if aoi.get("description") != expected_aoi["description"]:
+        issues.append("meta.aoi.description mismatch")
+    if aoi.get("bounds") != {"west": -112.1032, "east": -112.0008, "south": 33.42885, "north": 33.47899}:
+        issues.append("meta.aoi.bounds mismatch")
+    if aoi.get("center") != {"lat": 33.45392, "lon": -112.052}:
+        issues.append("meta.aoi.center mismatch")
+    if aoi.get("approximate_area_km2") != 52.9:
+        issues.append("meta.aoi.approximate_area_km2 mismatch")
+    if aoi.get("polygon") != expected_aoi["polygon"]:
+        issues.append("meta.aoi.polygon mismatch")
+
+    # --- provenance -------------------------------------------------------
     prov = meta.get("provenance") or {}
     total_credits = 0
-    for key in ("heatmap_snapshot", "heatmap_exceedance"):
-        p = prov.get(key)
-        if not isinstance(p, dict) or not p.get("activity_id") or not isinstance(p.get("fetched_at"), str):
-            issues.append(f"provenance.{key} missing activity_id/fetched_at")
-        else:
-            total_credits += int(p.get("credits") or 0)
-    env_prov = prov.get("env_params") or []
-    if [e.get("site_id") for e in env_prov] != [s["id"] for s in spec.SITES]:
+    hm_prov = prov.get("heatmaps")
+    if not isinstance(hm_prov, list) or len(hm_prov) != len(spec.STUDY_DATES):
+        issues.append("provenance.heatmaps must have one entry per Study Date")
+    else:
+        if [e.get("study_date") for e in hm_prov if isinstance(e, dict)] != list(spec.STUDY_DATES):
+            issues.append("provenance.heatmaps study_date order mismatch")
+        for e in hm_prov:
+            if not isinstance(e, dict):
+                issues.append("provenance.heatmaps entry is not an object")
+                continue
+            for key, credit_key in (("snapshot", "heatmap_snapshot"), ("exceedance", "heatmap_exceedance")):
+                p = e.get(key)
+                if not isinstance(p, dict) or not p.get("activity_id") or not isinstance(p.get("fetched_at"), str) or not p.get("fetched_at"):
+                    issues.append(f"provenance.heatmaps[{e.get('study_date')}].{key} missing activity_id/fetched_at")
+                else:
+                    if p.get("credits") != spec.CREDITS[credit_key]:
+                        issues.append(f"provenance.heatmaps[{e.get('study_date')}].{key} credits mismatch")
+                    total_credits += int(p.get("credits") or 0)
+    env_prov = prov.get("env_params")
+    if not isinstance(env_prov, list) or [e.get("site_id") if isinstance(e, dict) else None for e in env_prov] != [s["id"] for s in spec.SITES]:
         issues.append("provenance.env_params site order/count mismatch")
-    for e in env_prov:
-        if not e.get("activity_id") or not e.get("fetched_at"):
-            issues.append(f"provenance.env_params entry {e.get('site_id')} incomplete")
-        total_credits += int(e.get("credits") or 0)
-    sat_prov = prov.get("satellite") or []
-    if [e.get("site_id") for e in sat_prov] != [s["id"] for s in spec.SITES if s["has_satellite"]]:
-        issues.append("provenance.satellite site order/count mismatch")
-    for e in sat_prov:
-        if not e.get("activity_id") or not e.get("fetched_at"):
-            issues.append(f"provenance.satellite entry {e.get('site_id')} incomplete")
-        total_credits += int(e.get("credits") or 0)
+    else:
+        for e in env_prov:
+            if not e.get("activity_id") or not e.get("fetched_at"):
+                issues.append(f"provenance.env_params entry {e.get('site_id')} incomplete")
+            if e.get("credits") != spec.CREDITS["env_params"]:
+                issues.append(f"provenance.env_params entry {e.get('site_id')} credits mismatch")
+            total_credits += int(e.get("credits") or 0)
+    sat_prov = prov.get("satellite")
+    sat_ids: list[str] = []
+    if not isinstance(sat_prov, list):
+        issues.append("provenance.satellite must be a list")
+        sat_prov = []
+    else:
+        known_sites = [s["id"] for s in spec.SITES]
+        sat_ids = [e.get("site_id") for e in sat_prov if isinstance(e, dict)]
+        if any(i not in known_sites for i in sat_ids) or len(set(sat_ids)) != len(sat_ids):
+            issues.append("provenance.satellite has unknown or duplicate site_id")
+        elif sat_ids != [i for i in known_sites if i in sat_ids]:
+            issues.append("provenance.satellite site order mismatch")
+        for e in sat_prov:
+            if not isinstance(e, dict) or not e.get("activity_id") or not e.get("fetched_at"):
+                issues.append(f"provenance.satellite entry {e.get('site_id') if isinstance(e, dict) else e} incomplete")
+                continue
+            if e.get("credits") != spec.CREDITS["satellite"]:
+                issues.append(f"provenance.satellite entry {e.get('site_id')} credits mismatch")
+            total_credits += int(e.get("credits") or 0)
+
+    hi = bundle.get("heat_intelligence")
     hi_prov = prov.get("heat_intelligence")
-    if bundle.get("heat_intelligence") is not None:
-        if not isinstance(hi_prov, dict) or not hi_prov.get("activity_id") or not hi_prov.get("fetched_at"):
+    if hi is not None:
+        if not isinstance(hi_prov, dict) or not hi_prov.get("activity_id") or not isinstance(hi_prov.get("fetched_at"), str):
             issues.append("provenance.heat_intelligence missing activity_id/fetched_at")
         else:
+            if hi_prov.get("credits") != spec.CREDITS["heat_intelligence"]:
+                issues.append("provenance.heat_intelligence credits mismatch")
             total_credits += int(hi_prov.get("credits") or 0)
     elif expect_report:
         issues.append("heat_intelligence block is null")
+    elif hi_prov is not None:
+        issues.append("provenance.heat_intelligence present without a heat_intelligence block")
+
     if meta.get("credits_spent") != total_credits:
         issues.append(f"meta.credits_spent ({meta.get('credits_spent')}) != sum of provenance credits ({total_credits})")
-    if expect_report and meta.get("credits_spent") != spec.TOTAL_BUDGET_CREDITS:
-        issues.append(f"meta.credits_spent != {spec.TOTAL_BUDGET_CREDITS}")
+    if isinstance(meta.get("credits_spent"), int) and meta["credits_spent"] > spec.TOTAL_BUDGET_CREDITS:
+        issues.append(f"meta.credits_spent ({meta.get('credits_spent')}) exceeds the approved new-spend cap {spec.TOTAL_BUDGET_CREDITS}")
+    complete = (
+        isinstance(hm_prov, list)
+        and len(hm_prov) == len(spec.STUDY_DATES)
+        and isinstance(env_prov, list)
+        and len(env_prov) == len(spec.SITES)
+        and isinstance(sat_prov, list)
+        and len(sat_prov) == len(spec.SITES)
+        and hi is not None
+    )
+    if complete and total_credits != spec.TOTAL_BUDGET_CREDITS:
+        issues.append(f"complete bundle provenance credits ({total_credits}) != {spec.TOTAL_BUDGET_CREDITS}")
 
-    # tiles
-    tiles = bundle.get("tiles") or []
-    if not tiles:
-        issues.append("tiles is empty")
-    tile_ids = set()
-    bands_ok = {"Low", "Moderate", "High", "Extreme"}
-    for t in tiles:
-        for k in ("id", "centroid", "geometry", "snapshot_temp_c", "exceedance_hours", "severity_score", "severity_band", "zone_id", "zone_label"):
-            if k not in t:
-                issues.append(f"tile {t.get('id')} missing {k!r}")
-                break
-        tile_ids.add(t.get("id"))
-        if t.get("severity_band") not in bands_ok:
-            issues.append(f"tile {t.get('id')} invalid band {t.get('severity_band')!r}")
-        if not isinstance(t.get("zone_id"), int) or not (0 <= t["zone_id"] <= 3):
-            issues.append(f"tile {t.get('id')} invalid zone_id")
-        elif t.get("zone_label") != ZONE_LABELS[t["zone_id"]]:
-            issues.append(f"tile {t.get('id')} zone_label does not match zone_id")
-        c = t.get("centroid") or {}
-        if not (-112.1 < c.get("lon", 0) < -112.05 and 33.42 < c.get("lat", 0) < 33.45):
-            issues.append(f"tile {t.get('id')} centroid out of AOI range: {c}")
+    # --- observations -----------------------------------------------------
+    observations = bundle.get("observations")
+    tiles_by_date: dict[str, dict] = {}
+    if not isinstance(observations, list) or len(observations) != len(spec.STUDY_DATES):
+        issues.append(f"observations must have {len(spec.STUDY_DATES)} entries")
+    else:
+        dates = [o.get("study_date") if isinstance(o, dict) else None for o in observations]
+        if dates != list(spec.STUDY_DATES):
+            issues.append(f"observations study_date order mismatch: {dates}")
+        for o in observations:
+            if not isinstance(o, dict):
+                issues.append("observations entry is not an object")
+                continue
+            date = o.get("study_date")
+            if o.get("label") != spec.STUDY_DATE_LABELS.get(date):
+                issues.append(f"observation {date}: label mismatch")
+            _validate_tile_layer(o.get("tiles"), o.get("zones"), str(date), issues)
+            if isinstance(o.get("tiles"), list):
+                tiles_by_date[date] = {t.get("id"): t for t in o["tiles"] if isinstance(t, dict)}
+        primary_obs = next((o for o in observations if isinstance(o, dict) and o.get("study_date") == spec.STUDY_DATE), None)
+        if primary_obs is None:
+            issues.append("observations missing primary Study Date")
+        else:
+            if bundle.get("tiles") != primary_obs.get("tiles"):
+                issues.append("top-level tiles do not mirror the primary (2025-09-20) observation")
+            if bundle.get("zones") != primary_obs.get("zones"):
+                issues.append("top-level zones do not mirror the primary (2025-09-20) observation")
 
-    # zones
-    zones = bundle.get("zones") or []
-    if len(zones) != 4:
-        issues.append(f"zones must have 4 entries, got {len(zones)}")
-    for i, z in enumerate(zones):
-        if z.get("id") != i or z.get("label") != ZONE_LABELS[i]:
-            issues.append(f"zone #{i} id/label mismatch: {z.get('id')}/{z.get('label')}")
-        for k in ("tile_count", "mean_severity_score", "mean_snapshot_temp_c", "mean_exceedance_hours", "min_severity_score", "max_severity_score"):
-            if k not in z:
-                issues.append(f"zone {i} missing {k!r}")
-    if sum(int(z.get("tile_count") or 0) for z in zones) != len(tiles):
-        issues.append("zone tile_count sum != tile count")
-
-    # sites
+    # --- sites --------------------------------------------------------------
     sites = bundle.get("sites") or []
-    expected_ids = ["bethune-elementary", "matthew-henson-park", "buckeye-central-station"]
-    if [s.get("id") for s in sites] != expected_ids:
-        issues.append(f"sites order/ids mismatch: {[s.get('id') for s in sites]}")
-    env_keys = [
-        "anchor_temperature_c",
-        "apparent_temperature_c",
-        "wet_bulb_temperature_c",
-        "relative_humidity_percent",
-        "air_quality_idx",
-        "solar_irradiance_ghi_w_m2",
-        "elevation_m",
-        "timezone",
-    ]
+    expected_ids = [s["id"] for s in spec.SITES]
+    if [s.get("id") if isinstance(s, dict) else None for s in sites] != expected_ids:
+        issues.append(f"sites order/ids mismatch: {[s.get('id') if isinstance(s, dict) else s for s in sites]}")
+    primary_tiles = tiles_by_date.get(spec.STUDY_DATE, {})
+    spec_sites = {s["id"]: s for s in spec.SITES}
     for s in sites:
+        if not isinstance(s, dict):
+            issues.append("site entry is not an object")
+            continue
         sid = s.get("id")
-        if s.get("tile_id") not in tile_ids:
-            issues.append(f"site {sid} tile_id not in tiles")
-        tl = next((t for t in tiles if t["id"] == s.get("tile_id")), None)
-        if tl is not None:
-            for k in ("severity_score", "severity_band", "zone_id", "zone_label", "snapshot_temp_c", "exceedance_hours"):
+        ss = spec_sites.get(sid)
+        if ss is None:
+            continue
+        if s.get("name") != ss["name"] or s.get("role") != ss["role"] or s.get("role_label") != ss["role_label"]:
+            issues.append(f"site {sid} name/role mismatch")
+        if s.get("address") != ss["address"]:
+            issues.append(f"site {sid} address mismatch")
+        if s.get("coordinates") != ss["coordinates"]:
+            issues.append(f"site {sid} coordinates mismatch")
+        tl = primary_tiles.get(s.get("tile_id"))
+        if s.get("tile_id") not in primary_tiles:
+            issues.append(f"site {sid} tile_id not in primary tiles")
+        elif tl is not None:
+            for k in TILE_METRIC_KEYS:
                 if s.get(k) != tl.get(k):
-                    issues.append(f"site {sid} {k} does not match containing tile")
+                    issues.append(f"site {sid} {k} does not match primary tile")
+        bd = s.get("by_date")
+        if not isinstance(bd, dict):
+            issues.append(f"site {sid} by_date missing")
+        else:
+            if set(bd.keys()) != set(spec.STUDY_DATES):
+                issues.append(f"site {sid} by_date must cover {spec.STUDY_DATES}")
+            for date in spec.STUDY_DATES:
+                e = bd.get(date)
+                if not isinstance(e, dict):
+                    issues.append(f"site {sid} by_date missing {date}")
+                    continue
+                if "tile_id" not in e:
+                    issues.append(f"site {sid} by_date[{date}] missing tile_id")
+                for k in TILE_METRIC_KEYS:
+                    if k not in e:
+                        issues.append(f"site {sid} by_date[{date}] missing {k!r}")
+                t = tiles_by_date.get(date, {}).get(e.get("tile_id"))
+                if t is None:
+                    issues.append(f"site {sid} by_date[{date}] tile_id not in that observation's tiles")
+                else:
+                    for k in TILE_METRIC_KEYS:
+                        if e.get(k) != t.get(k):
+                            issues.append(f"site {sid} by_date[{date}] {k} does not match the tile")
+            pbd = bd.get(spec.STUDY_DATE)
+            if isinstance(pbd, dict):
+                for k in ("tile_id",) + TILE_METRIC_KEYS:
+                    if pbd.get(k) != s.get(k):
+                        issues.append(f"site {sid} by_date[{spec.STUDY_DATE}] {k} differs from top-level site field")
         env = s.get("env")
         if not isinstance(env, dict):
             issues.append(f"site {sid} env is missing")
         else:
-            for k in env_keys:
+            for k in ENV_KEYS:
                 if k not in env:
                     issues.append(f"site {sid} env missing {k!r}")
+            for k in ENV_NUMERIC_KEYS:
+                v = env.get(k)
+                if v is None:
+                    issues.append(f"site {sid} env.{k} is null")
+                elif not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(float(v)):
+                    issues.append(f"site {sid} env.{k} is not numeric")
+            if not isinstance(env.get("timezone"), str) or not env.get("timezone", "").strip():
+                issues.append(f"site {sid} env.timezone is null or empty")
             if env.get("anchor_temperature_c") != s.get("snapshot_temp_c"):
                 issues.append(f"site {sid} env.anchor_temperature_c != snapshot_temp_c")
-            for k in ("apparent_temperature_c", "wet_bulb_temperature_c", "relative_humidity_percent", "air_quality_idx", "solar_irradiance_ghi_w_m2", "elevation_m"):
-                if env.get(k) is None:
-                    issues.append(f"site {sid} env.{k} is null")
         lc = s.get("land_cover")
-        if sid == "buckeye-central-station":
-            if lc is not None:
-                issues.append("transit site must have land_cover null")
-        else:
+        if lc is not None:
             if not isinstance(lc, dict):
-                issues.append(f"site {sid} land_cover missing")
+                issues.append(f"site {sid} land_cover must be an object or null")
             else:
                 for k in ("image_url", "image_year", "image_date", "segments", "buckets"):
                     if k not in lc:
                         issues.append(f"site {sid} land_cover missing {k!r}")
+                if not isinstance(lc.get("segments"), dict) or not lc.get("segments"):
+                    issues.append(f"site {sid} land_cover.segments empty")
                 bk = lc.get("buckets") or {}
                 for k in ("impervious_pct", "vegetation_pct", "bare_pct", "water_pct", "other_pct"):
-                    if not isinstance(bk.get(k), (int, float)):
+                    if not isinstance(bk.get(k), (int, float)) or isinstance(bk.get(k), bool):
                         issues.append(f"site {sid} buckets.{k} not numeric")
-                if abs(sum(float(v) for v in bk.values()) - 100.0) > 0.11:
-                    issues.append(f"site {sid} buckets do not sum to ~100 ({sum(float(v) for v in bk.values()):.2f})")
+                if all(isinstance(bk.get(k), (int, float)) and not isinstance(bk.get(k), bool) for k in ("impervious_pct", "vegetation_pct", "bare_pct", "water_pct", "other_pct")):
+                    if abs(sum(float(bk[k]) for k in ("impervious_pct", "vegetation_pct", "bare_pct", "water_pct", "other_pct")) - 100.0) > 0.11:
+                        issues.append(f"site {sid} buckets do not sum to ~100")
                 url = lc.get("image_url") or ""
-                if not url.startswith("/data/satellite/"):
-                    issues.append(f"site {sid} image_url prefix wrong: {url!r}")
+                if not url.startswith(f"{spec.SATELLITE_PUBLIC_URL_PREFIX}/{sid}."):
+                    issues.append(f"site {sid} image_url prefix/name wrong: {url!r}")
                 else:
                     img = root / "web" / "public" / url.lstrip("/")
                     if not img.is_file() or img.stat().st_size == 0:
                         issues.append(f"site {sid} satellite image missing or empty: {img}")
+                if sid not in sat_ids:
+                    issues.append(f"site {sid} has land_cover but no completed satellite provenance")
 
-    # reference points
-    refs = bundle.get("reference_points") or []
-    if len(refs) != 1 or refs[0].get("id") != "7th-ave-buckeye-hub":
-        issues.append("reference_points mismatch")
+    # --- reference points ---------------------------------------------------
+    refs = bundle.get("reference_points")
+    if refs != []:
+        issues.append("reference_points must be [] in v2.0")
 
-    # heat intelligence + PDF
-    hi = bundle.get("heat_intelligence")
+    # --- heat intelligence + PDF -------------------------------------------
     if hi is not None:
-        for k in ("title", "anchor_tile_id", "anchor_coordinates", "anchor_snapshot_temp_f", "analyses", "pdf_url"):
-            if k not in hi:
-                issues.append(f"heat_intelligence missing {k!r}")
-        if hi.get("anchor_tile_id") not in tile_ids:
-            issues.append("heat_intelligence.anchor_tile_id not in tiles")
-        if hi.get("pdf_url") != spec.REPORT_PUBLIC_URL:
-            issues.append("heat_intelligence.pdf_url mismatch")
-        pdf = root / "web" / "public" / spec.REPORT_PUBLIC_URL.lstrip("/")
-        if not pdf.is_file() or pdf.stat().st_size == 0:
-            issues.append(f"heat intelligence PDF missing or empty: {pdf}")
+        if not isinstance(hi, dict):
+            issues.append("heat_intelligence must be an object or null")
         else:
-            with pdf.open("rb") as fh:
-                if fh.read(5) != b"%PDF-":
-                    issues.append(f"heat intelligence PDF has bad magic: {pdf}")
+            for k in ("title", "anchor_tile_id", "anchor_coordinates", "anchor_snapshot_temp_f", "analyses", "pdf_url"):
+                if k not in hi:
+                    issues.append(f"heat_intelligence missing {k!r}")
+            if hi.get("title") != spec.HEAT_INTELLIGENCE_TITLE:
+                issues.append("heat_intelligence.title mismatch")
+            tiles = bundle.get("tiles") or []
+            tile_by_id = {t.get("id"): t for t in tiles if isinstance(t, dict)}
+            at = tile_by_id.get(hi.get("anchor_tile_id"))
+            if at is None:
+                issues.append("heat_intelligence.anchor_tile_id not in primary tiles")
+            else:
+                try:
+                    expected_anchor = pick_anchor_tile([t for t in tiles if isinstance(t, dict)])
+                    if hi.get("anchor_tile_id") != expected_anchor.get("id"):
+                        issues.append("heat_intelligence.anchor_tile_id is not the highest-score tile (tie-break lowest id)")
+                except Exception:
+                    issues.append("heat_intelligence anchor could not be verified")
+                if hi.get("anchor_coordinates") != at.get("centroid"):
+                    issues.append("heat_intelligence.anchor_coordinates do not match anchor tile centroid")
+                try:
+                    if hi.get("anchor_snapshot_temp_f") != anchor_temperature_f(float(at["snapshot_temp_c"])):
+                        issues.append("heat_intelligence.anchor_snapshot_temp_f does not match anchor tile temperature")
+                except Exception:
+                    issues.append("heat_intelligence.anchor_snapshot_temp_f could not be verified")
+            if hi.get("analyses") != list(spec.HEAT_INTELLIGENCE_ANALYSES):
+                issues.append("heat_intelligence.analyses mismatch")
+            if hi.get("pdf_url") != spec.REPORT_PUBLIC_URL:
+                issues.append("heat_intelligence.pdf_url mismatch")
+            pdf = root / "web" / "public" / spec.REPORT_PUBLIC_URL.lstrip("/")
+            if not pdf.is_file() or pdf.stat().st_size == 0:
+                issues.append(f"heat intelligence PDF missing or empty: {pdf}")
+            else:
+                with pdf.open("rb") as fh:
+                    if fh.read(5) != b"%PDF-":
+                        issues.append(f"heat intelligence PDF has bad magic: {pdf}")
 
-    # context / methodology / citations
-    ctx = bundle.get("context") or {}
-    why = ctx.get("why_this_aoi") or []
-    if len(why) != 4:
-        issues.append(f"context.why_this_aoi must have 4 entries, got {len(why)}")
-    citation_ids = {c.get("id") for c in (meta.get("citations") or [])}
-    for c in meta.get("citations") or []:
-        if not c.get("id") or not c.get("label") or not str(c.get("url", "")).startswith("https://"):
-            issues.append(f"citation malformed: {c}")
-    for item in why:
-        for cid in item.get("citation_ids") or []:
-            if cid not in citation_ids:
-                issues.append(f"context item {item.get('title')!r} cites unknown id {cid!r}")
-        if not item.get("title") or not item.get("body"):
-            issues.append("context item missing title/body")
+    # --- methodology / limitations / legacy copy -----------------------------
     meth = bundle.get("methodology") or {}
     for k in ("score", "bands", "zones", "units", "data_caveats"):
         if k not in meth:
             issues.append(f"methodology missing {k!r}")
-    if [b.get("label") for b in meth.get("bands") or []] != ["Low", "Moderate", "High", "Extreme"]:
-        issues.append("methodology.bands labels mismatch")
-    if not isinstance(meta.get("limitations"), list) or len(meta.get("limitations") or []) < 5:
+    if meth.get("bands") != spec.METHODOLOGY["bands"]:
+        issues.append("methodology.bands mismatch")
+    caveats = meth.get("data_caveats")
+    if not isinstance(caveats, list) or len(caveats) < 4 or not all(isinstance(c, str) and c.strip() for c in caveats):
+        issues.append("methodology.data_caveats missing or too short")
+    limitations = meta.get("limitations")
+    if not isinstance(limitations, list) or len(limitations) < 5 or not all(isinstance(c, str) and c.strip() for c in limitations):
         issues.append("meta.limitations missing or too short")
+
+    try:
+        import json
+
+        full_text = json.dumps(bundle, ensure_ascii=False).lower()
+        for token in LEGACY_TOKENS:
+            if token in full_text:
+                issues.append(f"legacy or removed text {token!r} still present in bundle")
+    except Exception:
+        pass
     return issues

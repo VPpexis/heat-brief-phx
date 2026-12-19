@@ -1,5 +1,5 @@
 /**
- * Types for the Heat Brief PHX bundle (docs/data-contract.md, schema_version 1.0).
+ * Types for the Heat Brief PHX bundle (docs/data-contract.md, schema_version 2.0).
  * The bundle is read once at build time; nothing here is fetched at runtime.
  */
 
@@ -47,10 +47,18 @@ export interface SiteProvenanceStep extends ProvenanceStep {
   site_id: string;
 }
 
+/** One Study Date's pair of heatmap requests (Snapshot and Exceedance). */
+export interface HeatmapProvenance {
+  study_date: string;
+  snapshot: ProvenanceStep;
+  exceedance: ProvenanceStep;
+}
+
 export interface Provenance {
-  heatmap_snapshot: ProvenanceStep;
-  heatmap_exceedance: ProvenanceStep;
+  /** One entry per Study Date, ascending. */
+  heatmaps: HeatmapProvenance[];
   env_params: SiteProvenanceStep[];
+  /** Only Sites with a completed satellite response. */
   satellite: SiteProvenanceStep[];
   heat_intelligence: ProvenanceStep;
 }
@@ -66,13 +74,21 @@ export interface Meta {
   schema_version: string;
   generated_at: string;
   methodology_version: string;
+  /** Primary / latest Study Date. */
   study_date: string;
+  /** Every Study Date in the bundle, ascending. */
+  available_dates: string[];
   timezone: string;
   timezone_label: string;
   snapshot_time_local: string;
   exceedance_threshold_c: number;
   exceedance_direction: string;
+  /** Credits spent on the requests in this bundle (new in v2). */
   credits_spent: number;
+  /** Credits spent on the superseded v1 bundle, kept in the pipeline archive only. */
+  prior_credits_spent?: number;
+  /** credits_spent + prior_credits_spent, when provided. */
+  total_credits_spent?: number;
   aoi: Aoi;
   links: MetaLinks;
   provenance: Provenance;
@@ -95,7 +111,7 @@ export interface Tile {
 /**
  * A Heat Zone summary. Zones with no member tiles (which happens when the
  * heatmap resolves a single heat class across the AOI) keep `tile_count: 0`
- * and may carry null summary statistics.
+ * and carry null summary statistics.
  */
 export interface Zone {
   id: number;
@@ -106,6 +122,19 @@ export interface Zone {
   mean_exceedance_hours: number | null;
   min_severity_score: number | null;
   max_severity_score: number | null;
+}
+
+/**
+ * One Study Date's scored heat field: every returned tile and the four Heat
+ * Zone summaries. Scores, bands and zones are computed independently for this
+ * date and are relative to its own tiles only.
+ */
+export interface Observation {
+  study_date: string;
+  /** Short year label, e.g. "2023". */
+  label: string;
+  tiles: Tile[];
+  zones: Zone[];
 }
 
 export interface EnvParams {
@@ -131,8 +160,19 @@ export interface LandCover {
   image_url?: string | null;
   image_year?: number | string | null;
   image_date?: string | null;
-  segments: Record<string, number>;
+  segments?: Record<string, number> | null;
   buckets: LandCoverBuckets;
+}
+
+/** A Site's tile readings on one Study Date. */
+export interface SiteDateReading {
+  tile_id: string;
+  snapshot_temp_c: number;
+  exceedance_hours: number;
+  severity_score: number;
+  severity_band: string;
+  zone_id: number;
+  zone_label: string;
 }
 
 export interface Site {
@@ -142,6 +182,7 @@ export interface Site {
   role_label: string;
   address: string;
   coordinates: LatLon;
+  /** Top-level tile metrics mirror the primary Study Date reading. */
   tile_id: string;
   severity_score: number;
   severity_band: string;
@@ -150,7 +191,10 @@ export interface Site {
   snapshot_temp_c: number;
   exceedance_hours: number;
   env: EnvParams;
+  /** Null when the satellite request failed or returned unusable data. */
   land_cover: LandCover | null;
+  /** Readings keyed by Study Date ISO; every Study Date in the bundle is present. */
+  by_date: Record<string, SiteDateReading>;
 }
 
 export interface ReferencePoint {
@@ -170,12 +214,6 @@ export interface HeatIntelligence {
   summary?: string | null;
 }
 
-export interface WhyAoiItem {
-  title: string;
-  body: string;
-  citation_ids: string[];
-}
-
 export interface MethodologyBand {
   label: string;
   min: number;
@@ -192,13 +230,20 @@ export interface Methodology {
 
 export interface HeatBriefBundle {
   meta: Meta;
+  /** Every Study Date in the bundle, ascending; the primary date is last. */
+  observations: Observation[];
+  /** Primary (latest Study Date) mirrors, identical to the last observation. */
   tiles: Tile[];
   zones: Zone[];
   sites: Site[];
   reference_points: ReferencePoint[];
   heat_intelligence: HeatIntelligence;
-  context: {
-    why_this_aoi: WhyAoiItem[];
-  };
   methodology: Methodology;
+}
+
+/** UI-facing description of one selectable Study Date. */
+export interface StudyDateOption {
+  iso: string;
+  label: string;
+  primary: boolean;
 }
