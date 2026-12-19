@@ -1,0 +1,107 @@
+{
+  "request_key": "a436f9dea89d4862b3c85e5ea3f7c8f608ac2152d0bfe391e473a392e5a15853",
+  "product": "env_params_bethune-elementary",
+  "endpoint": "/v1/env_params",
+  "request_body": {
+    "latitude": 33.4354,
+    "longitude": -112.0913,
+    "temperature": 38.81,
+    "date_time": {
+      "start_date": "2025-09-20",
+      "filter_type": 1,
+      "start_time": "14:00"
+    }
+  },
+  "activity_id": "247ff93f-7446-46f7-9ba1-7a38142f3d2c",
+  "status": "Completed",
+  "submitted_at": "2026-12-19T06:10:41Z",
+  "fetched_at": "2026-12-19T06:10:48Z",
+  "credits": 2900,
+  "response": {
+    "error": false,
+    "status_code": 200,
+    "message": "Completed",
+    "data": {
+      "activity_id": "247ff93f-7446-46f7-9ba1-7a38142f3d2c",
+      "status": "Completed",
+      "result": {
+        "metadata": {
+          "timezone": "America/Phoenix",
+          "timezone_offset_hours": -7,
+          "time_range": {
+            "start": "2025-09-20T14:00:00-07:00",
+            "end": "2025-09-20T14:00:00-07:00",
+            "interval": "1h",
+            "count": 1
+          },
+          "timestamps": [
+            "2025-09-20T14:00:00-07:00"
+          ]
+        },
+        "locations": [
+          {
+            "lat": 33.4354,
+            "lon": -112.0913,
+            "elevation": 325.0,
+            "temperature": 38.81,
+            "parameters": {
+              "heat_index_celsius": [
+                39.2
+              ],
+              "apparent_temperature_celsius": [
+                40.1
+              ],
+              "relative_humidity_percent": [
+                25.3
+              ],
+              "precipitation_mm": [
+                0.0
+              ],
+              "cloud_cover_octas": [
+                3
+              ],
+              "wet_bulb_temperature_celsius": [
+                23.0
+              ],
+              "air_quality:idx": [
+                54.5
+              ],
+              "air_quality_pm2p5:idx": [
+                54.5
+              ],
+              "air_quality_pm10:idx": [
+                25.2
+              ],
+              "air_quality_no2:idx": [
+                1.2
+              ],
+              "aqi_us_co": [
+                2.2
+              ],
+              "air_quality_o3:idx": [
+                37.5
+              ],
+              "air_quality_so2:idx": [
+                0.9
+              ],
+              "methane_ppb": [
+                2013.2
+              ],
+              "co2_ppm": [
+                442.0
+              ]
+            },
+            "solar_irradiance": {
+              "clear_sky": {
+                "ghi": 771.89,
+                "dni": 878.88,
+                "dhi": 98.79
+              },
+              "description": "These modeled clear-sky irradiance estimates in W/m² describe the specific location at 2025-09-20 14:00. GHI is global horizontal irradiance, DNI is direct normal irradiance, and DHI is diffuse horizontal irradiance."
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,5671 @@
+{
+  "meta": {
+    "product": "Heat Brief PHX",
+    "schema_version": "1.0",
+    "generated_at": "2026-12-19T06:28:14Z",
+    "methodology_version": "1.0",
+    "study_date": "2025-09-20",
+    "timezone": "America/Phoenix",
+    "timezone_label": "MST (UTC−7)",
+    "snapshot_time_local": "14:00",
+    "exceedance_threshold_c": 35,
+    "exceedance_direction": "above",
+    "credits_spent": 54540,
+    "aoi": {
+      "id": "central-city-south",
+      "name": "Central City South",
+      "place": "Phoenix, Arizona",
+      "description": "A rectangular ~1.93 km² area in south-central Phoenix, Arizona, around 7th Avenue, Buckeye Road and Central Avenue, containing Bethune Elementary, Matthew Henson Park and the Buckeye/Central Ave light rail station.",
+      "bounds": {
+        "west": -112.0925,
+        "east": -112.0728,
+        "south": 33.432,
+        "north": 33.4415
+      },
+      "center": {
+        "lat": 33.4368,
+        "lon": -112.0827
+      },
+      "approximate_area_km2": 1.93,
+      "polygon": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.0925,
+              33.432
+            ],
+            [
+              -112.0728,
+              33.432
+            ],
+            [
+              -112.0728,
+              33.4415
+            ],
+            [
+              -112.0925,
+              33.4415
+            ],
+            [
+              -112.0925,
+              33.432
+            ]
+          ]
+        ]
+      }
+    },
+    "links": {
+      "json_brief": "/data/heat-brief-phx.json",
+      "pdf_brief": "/downloads/heat-brief-phx.pdf",
+      "heat_intelligence_report": "/downloads/fortyguard-heat-intelligence-report.pdf"
+    },
+    "provenance": {
+      "heatmap_snapshot": {
+        "activity_id": "49473a6a-a9a7-4fb3-a8d2-155823791884",
+        "credits": 4220,
+        "fetched_at": "2026-12-19T06:07:02Z"
+      },
+      "heatmap_exceedance": {
+        "activity_id": "d5f3ccc4-5443-4617-bc46-96fc213a27ca",
+        "credits": 4220,
+        "fetched_at": "2026-12-19T06:09:03Z"
+      },
+      "env_params": [
+        {
+          "site_id": "bethune-elementary",
+          "activity_id": "247ff93f-7446-46f7-9ba1-7a38142f3d2c",
+          "credits": 2900,
+          "fetched_at": "2026-12-19T06:10:48Z"
+        },
+        {
+          "site_id": "matthew-henson-park",
+          "activity_id": "027bd971-cec9-4da0-9bd9-139e24ee218e",
+          "credits": 2900,
+          "fetched_at": "2026-12-19T06:18:51Z"
+        },
+        {
+          "site_id": "buckeye-central-station",
+          "activity_id": "c688b2e4-ebc7-46a4-9cf1-fcf7e61b0c9a",
+          "credits": 2900,
+          "fetched_at": "2026-12-19T06:19:01Z"
+        }
+      ],
+      "satellite": [
+        {
+          "site_id": "bethune-elementary",
+          "activity_id": "c5bcc561-3341-41c2-b04a-60daeb20f8a2",
+          "credits": 14400,
+          "fetched_at": "2026-12-19T06:11:31Z"
+        },
+        {
+          "site_id": "matthew-henson-park",
+          "activity_id": "14d5cff8-7ae2-4bbf-ae13-436a23ac710a",
+          "credits": 14400,
+          "fetched_at": "2026-12-19T06:19:11Z"
+        }
+      ],
+      "heat_intelligence": {
+        "activity_id": "a54e16bb-2ce8-4c7a-9682-d7bafef01a2c",
+        "credits": 8600,
+        "fetched_at": "2026-12-19T06:23:43Z"
+      }
+    },
+    "citations": [
+      {
+        "id": "mcdph-2025-heat-deaths",
+        "label": "Maricopa County Department of Public Health, 2025 Heat-Related Deaths Report",
+        "url": "https://www.maricopa.gov/ArchiveCenter/ViewFile/Item/6510"
+      },
+      {
+        "id": "cdc-atsdr-svi-2022",
+        "label": "CDC/ATSDR Social Vulnerability Index 2022 Documentation",
+        "url": "https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html"
+      },
+      {
+        "id": "adhs-azsvi",
+        "label": "Arizona Department of Health Services, Arizona Social Vulnerability Index (AZSVI)",
+        "url": "https://adhsgis.maps.arcgis.com/home/item.html?id=4d003f3686be44cfb846ba5362d133bb"
+      },
+      {
+        "id": "census-reporter-acs-2020-24",
+        "label": "Census Reporter, American Community Survey 2020–2024 5-year estimates",
+        "url": "https://censusreporter.org/"
+      },
+      {
+        "id": "shade-phoenix-2025",
+        "label": "City of Phoenix, Shade Phoenix Plan (2025)",
+        "url": "https://www.phoenix.gov/content/dam/phoenix/heatsite/documents/BP_ShadePhoenixPlan_Report_031025_EN.pdf"
+      },
+      {
+        "id": "valley-metro-south-central",
+        "label": "Valley Metro, South Central Extension/Downtown Hub",
+        "url": "https://www.valleymetro.org/project/south-central-extension-downtown-hub"
+      },
+      {
+        "id": "phoenix-south-central-tod",
+        "label": "City of Phoenix, South Central TOD Community Plan: Implementation Efforts",
+        "url": "https://www.phoenix.gov/administration/departments/pdd/growth-infrastructure/transit-oriented-communities/south-central.html"
+      }
+    ],
+    "limitations": [
+      "Heat Severity Score is a relative index for this AOI on 2025-09-20 only; do not compare scores, bands or zones across neighborhoods, dates or studies.",
+      "Scores measure heat exposure only. They are not a health-risk, vulnerability or danger score, and should be read alongside the context indicators before prioritizing action.",
+      "Environmental parameters (apparent temperature, wet-bulb temperature, relative humidity, air quality, solar irradiance) come from a coarse gridded model sampled at a single point per Site; the apparent temperature is anchored to the containing tile's Snapshot temperature, so it partly reflects that anchor. Heat index is not included.",
+      "Land-cover percentages come from a satellite image segmentation model with an open-vocabulary class list; they are model estimates, “other” may include unclassified surfaces, and the imagery date (image_date) may be missing. Only the school and park Sites have satellite imagery; the transit Site has no land-cover record.",
+      "Heat and Exceedance layers use 100 m tiles, so each value is an area average rather than conditions at a specific doorway, platform or playground.",
+      "Every observation is for a single Study Date (2025-09-20) in Phoenix local time; the brief is not live, not a forecast and not suitable for real-time heat warnings.",
+      "The FortyGuard Heat Intelligence report is narrative context anchored at the highest-score tile centroid; it is not an input to the Heat Severity Score, bands or zones.",
+      "Walking routes and street-level exposure between the school, park and transit stop were not modeled; the 7th Ave & Buckeye Rd bus hub is shown for orientation only and is not a measured Site.",
+      "Data coverage: for this AOI and Study Date the FortyGuard heatmaps returned a single catalog-cell value on every tile (Snapshot 38.81 °C; Exceedance 11 h), so every tile has Heat Severity Score 50 (High) and only 1 of 4 Heat Zones (zone 0 “Hot & Persistent”) contains tiles; the remaining zones have tile_count 0 and null summaries. Tile-to-tile heat differences are not resolved for this AOI and Study Date.",
+      "Data coverage: the heatmap returned 131 tiles covering about 1.319 km² of the AOI's ~1.93 km² (the western edge of the AOI has no tiles). Bethune Elementary (nearest tile 30 centroid, ~307 m away) lies outside tile coverage, so its Site heat values come from the nearest tile centroid (methodology fallback) and may not reflect conditions at the Site itself."
+    ]
+  },
+  "tiles": [
+    {
+      "id": "0",
+      "centroid": {
+        "lat": 33.433951,
+        "lon": -112.088005
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.088531,
+              33.433482
+            ],
+            [
+              -112.087478,
+              33.433491
+            ],
+            [
+              -112.08749,
+              33.434423
+            ],
+            [
+              -112.088542,
+              33.434413
+            ],
+            [
+              -112.088531,
+              33.433482
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "1",
+      "centroid": {
+        "lat": 33.433959,
+        "lon": -112.086949
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.087478,
+              33.433491
+            ],
+            [
+              -112.086426,
+              33.4335
+            ],
+            [
+              -112.086437,
+              33.434432
+            ],
+            [
+              -112.08749,
+              33.434423
+            ],
+            [
+              -112.087478,
+              33.433491
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "2",
+      "centroid": {
+        "lat": 33.433969,
+        "lon": -112.085901
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.086426,
+              33.4335
+            ],
+            [
+              -112.085373,
+              33.43351
+            ],
+            [
+              -112.085385,
+              33.434441
+            ],
+            [
+              -112.086437,
+              33.434432
+            ],
+            [
+              -112.086426,
+              33.4335
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "3",
+      "centroid": {
+        "lat": 33.43398,
+        "lon": -112.084853
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.085373,
+              33.43351
+            ],
+            [
+              -112.08432,
+              33.433519
+            ],
+            [
+              -112.084332,
+              33.43445
+            ],
+            [
+              -112.085385,
+              33.434441
+            ],
+            [
+              -112.085373,
+              33.43351
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "4",
+      "centroid": {
+        "lat": 33.433988,
+        "lon": -112.083796
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.08432,
+              33.433519
+            ],
+            [
+              -112.083268,
+              33.433528
+            ],
+            [
+              -112.083279,
+              33.434459
+            ],
+            [
+              -112.084332,
+              33.43445
+            ],
+            [
+              -112.08432,
+              33.433519
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "5",
+      "centroid": {
+        "lat": 33.433996,
+        "lon": -112.08274
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.083268,
+              33.433528
+            ],
+            [
+              -112.082215,
+              33.433537
+            ],
+            [
+              -112.082227,
+              33.434469
+            ],
+            [
+              -112.083279,
+              33.434459
+            ],
+            [
+              -112.083268,
+              33.433528
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "6",
+      "centroid": {
+        "lat": 33.434009,
+        "lon": -112.081701
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.082215,
+              33.433537
+            ],
+            [
+              -112.081163,
+              33.433546
+            ],
+            [
+              -112.081174,
+              33.434478
+            ],
+            [
+              -112.082227,
+              33.434469
+            ],
+            [
+              -112.082215,
+              33.433537
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "7",
+      "centroid": {
+        "lat": 33.434015,
+        "lon": -112.080635
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.081163,
+              33.433546
+            ],
+            [
+              -112.08011,
+              33.433556
+            ],
+            [
+              -112.080122,
+              33.434487
+            ],
+            [
+              -112.081174,
+              33.434478
+            ],
+            [
+              -112.081163,
+              33.433546
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "8",
+      "centroid": {
+        "lat": 33.434023,
+        "lon": -112.079579
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.08011,
+              33.433556
+            ],
+            [
+              -112.079057,
+              33.433565
+            ],
+            [
+              -112.079069,
+              33.434496
+            ],
+            [
+              -112.080122,
+              33.434487
+            ],
+            [
+              -112.08011,
+              33.433556
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "9",
+      "centroid": {
+        "lat": 33.434036,
+        "lon": -112.078539
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.079057,
+              33.433565
+            ],
+            [
+              -112.078005,
+              33.433574
+            ],
+            [
+              -112.078016,
+              33.434505
+            ],
+            [
+              -112.079069,
+              33.434496
+            ],
+            [
+              -112.079057,
+              33.433565
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "10",
+      "centroid": {
+        "lat": 33.434044,
+        "lon": -112.077483
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.078005,
+              33.433574
+            ],
+            [
+              -112.076952,
+              33.433583
+            ],
+            [
+              -112.076964,
+              33.434514
+            ],
+            [
+              -112.078016,
+              33.434505
+            ],
+            [
+              -112.078005,
+              33.433574
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "11",
+      "centroid": {
+        "lat": 33.434052,
+        "lon": -112.076426
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.076952,
+              33.433583
+            ],
+            [
+              -112.0759,
+              33.433592
+            ],
+            [
+              -112.075911,
+              33.434524
+            ],
+            [
+              -112.076964,
+              33.434514
+            ],
+            [
+              -112.076952,
+              33.433583
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "12",
+      "centroid": {
+        "lat": 33.434065,
+        "lon": -112.075387
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.0759,
+              33.433592
+            ],
+            [
+              -112.074847,
+              33.433601
+            ],
+            [
+              -112.074859,
+              33.434533
+            ],
+            [
+              -112.075911,
+              33.434524
+            ],
+            [
+              -112.0759,
+              33.433592
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "13",
+      "centroid": {
+        "lat": 33.434067,
+        "lon": -112.074313
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.074847,
+              33.433601
+            ],
+            [
+              -112.073794,
+              33.43361
+            ],
+            [
+              -112.073806,
+              33.434542
+            ],
+            [
+              -112.074859,
+              33.434533
+            ],
+            [
+              -112.074847,
+              33.433601
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "14",
+      "centroid": {
+        "lat": 33.434083,
+        "lon": -112.073282
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.073794,
+              33.43361
+            ],
+            [
+              -112.072742,
+              33.43362
+            ],
+            [
+              -112.072753,
+              33.434551
+            ],
+            [
+              -112.073806,
+              33.434542
+            ],
+            [
+              -112.073794,
+              33.43361
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "15",
+      "centroid": {
+        "lat": 33.434883,
+        "lon": -112.08802
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.088542,
+              33.434413
+            ],
+            [
+              -112.08749,
+              33.434423
+            ],
+            [
+              -112.087501,
+              33.435354
+            ],
+            [
+              -112.088554,
+              33.435345
+            ],
+            [
+              -112.088542,
+              33.434413
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "16",
+      "centroid": {
+        "lat": 33.434894,
+        "lon": -112.086972
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.08749,
+              33.434423
+            ],
+            [
+              -112.086437,
+              33.434432
+            ],
+            [
+              -112.086449,
+              33.435363
+            ],
+            [
+              -112.087501,
+              33.435354
+            ],
+            [
+              -112.08749,
+              33.434423
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "17",
+      "centroid": {
+        "lat": 33.434904,
+        "lon": -112.085925
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.086437,
+              33.434432
+            ],
+            [
+              -112.085385,
+              33.434441
+            ],
+            [
+              -112.085396,
+              33.435372
+            ],
+            [
+              -112.086449,
+              33.435363
+            ],
+            [
+              -112.086437,
+              33.434432
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "18",
+      "centroid": {
+        "lat": 33.434912,
+        "lon": -112.084868
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.085385,
+              33.434441
+            ],
+            [
+              -112.084332,
+              33.43445
+            ],
+            [
+              -112.084344,
+              33.435382
+            ],
+            [
+              -112.085396,
+              33.435372
+            ],
+            [
+              -112.085385,
+              33.434441
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "19",
+      "centroid": {
+        "lat": 33.43492,
+        "lon": -112.083812
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.084332,
+              33.43445
+            ],
+            [
+              -112.083279,
+              33.434459
+            ],
+            [
+              -112.083291,
+              33.435391
+            ],
+            [
+              -112.084344,
+              33.435382
+            ],
+            [
+              -112.084332,
+              33.43445
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "20",
+      "centroid": {
+        "lat": 33.434934,
+        "lon": -112.082772
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.083279,
+              33.434459
+            ],
+            [
+              -112.082227,
+              33.434469
+            ],
+            [
+              -112.082238,
+              33.4354
+            ],
+            [
+              -112.083291,
+              33.435391
+            ],
+            [
+              -112.083279,
+              33.434459
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "21",
+      "centroid": {
+        "lat": 33.434939,
+        "lon": -112.081707
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.082227,
+              33.434469
+            ],
+            [
+              -112.081174,
+              33.434478
+            ],
+            [
+              -112.081186,
+              33.435409
+            ],
+            [
+              -112.082238,
+              33.4354
+            ],
+            [
+              -112.082227,
+              33.434469
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "22",
+      "centroid": {
+        "lat": 33.43495,
+        "lon": -112.080659
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.081174,
+              33.434478
+            ],
+            [
+              -112.080122,
+              33.434487
+            ],
+            [
+              -112.080133,
+              33.435418
+            ],
+            [
+              -112.081186,
+              33.435409
+            ],
+            [
+              -112.081174,
+              33.434478
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "23",
+      "centroid": {
+        "lat": 33.43496,
+        "lon": -112.079611
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.080122,
+              33.434487
+            ],
+            [
+              -112.079069,
+              33.434496
+            ],
+            [
+              -112.079081,
+              33.435427
+            ],
+            [
+              -112.080133,
+              33.435418
+            ],
+            [
+              -112.080122,
+              33.434487
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "24",
+      "centroid": {
+        "lat": 33.434963,
+        "lon": -112.078537
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.079069,
+              33.434496
+            ],
+            [
+              -112.078016,
+              33.434505
+            ],
+            [
+              -112.078028,
+              33.435437
+            ],
+            [
+              -112.079081,
+              33.435427
+            ],
+            [
+              -112.079069,
+              33.434496
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "25",
+      "centroid": {
+        "lat": 33.434979,
+        "lon": -112.077507
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.078016,
+              33.434505
+            ],
+            [
+              -112.076964,
+              33.434514
+            ],
+            [
+              -112.076975,
+              33.435446
+            ],
+            [
+              -112.078028,
+              33.435437
+            ],
+            [
+              -112.078016,
+              33.434505
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "26",
+      "centroid": {
+        "lat": 33.434984,
+        "lon": -112.076441
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.076964,
+              33.434514
+            ],
+            [
+              -112.075911,
+              33.434524
+            ],
+            [
+              -112.075923,
+              33.435455
+            ],
+            [
+              -112.076975,
+              33.435446
+            ],
+            [
+              -112.076964,
+              33.434514
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "27",
+      "centroid": {
+        "lat": 33.434992,
+        "lon": -112.075384
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.075911,
+              33.434524
+            ],
+            [
+              -112.074859,
+              33.434533
+            ],
+            [
+              -112.07487,
+              33.435464
+            ],
+            [
+              -112.075923,
+              33.435455
+            ],
+            [
+              -112.075911,
+              33.434524
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "28",
+      "centroid": {
+        "lat": 33.435005,
+        "lon": -112.074345
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.074859,
+              33.434533
+            ],
+            [
+              -112.073806,
+              33.434542
+            ],
+            [
+              -112.073817,
+              33.435473
+            ],
+            [
+              -112.07487,
+              33.435464
+            ],
+            [
+              -112.074859,
+              33.434533
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "29",
+      "centroid": {
+        "lat": 33.435008,
+        "lon": -112.073271
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.073806,
+              33.434542
+            ],
+            [
+              -112.072753,
+              33.434551
+            ],
+            [
+              -112.072765,
+              33.435482
+            ],
+            [
+              -112.073817,
+              33.435473
+            ],
+            [
+              -112.073806,
+              33.434542
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "30",
+      "centroid": {
+        "lat": 33.435815,
+        "lon": -112.088035
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.088554,
+              33.435345
+            ],
+            [
+              -112.087501,
+              33.435354
+            ],
+            [
+              -112.087513,
+              33.436285
+            ],
+            [
+              -112.088566,
+              33.436276
+            ],
+            [
+              -112.088554,
+              33.435345
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "31",
+      "centroid": {
+        "lat": 33.435824,
+        "lon": -112.086979
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.087501,
+              33.435354
+            ],
+            [
+              -112.086449,
+              33.435363
+            ],
+            [
+              -112.08646,
+              33.436294
+            ],
+            [
+              -112.087513,
+              33.436285
+            ],
+            [
+              -112.087501,
+              33.435354
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "32",
+      "centroid": {
+        "lat": 33.435834,
+        "lon": -112.085931
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.086449,
+              33.435363
+            ],
+            [
+              -112.085396,
+              33.435372
+            ],
+            [
+              -112.085408,
+              33.436304
+            ],
+            [
+              -112.08646,
+              33.436294
+            ],
+            [
+              -112.086449,
+              33.435363
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "33",
+      "centroid": {
+        "lat": 33.435845,
+        "lon": -112.084883
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.085396,
+              33.435372
+            ],
+            [
+              -112.084344,
+              33.435382
+            ],
+            [
+              -112.084355,
+              33.436313
+            ],
+            [
+              -112.085408,
+              33.436304
+            ],
+            [
+              -112.085396,
+              33.435372
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "34",
+      "centroid": {
+        "lat": 33.43585,
+        "lon": -112.083818
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.084344,
+              33.435382
+            ],
+            [
+              -112.083291,
+              33.435391
+            ],
+            [
+              -112.083303,
+              33.436322
+            ],
+            [
+              -112.084355,
+              33.436313
+            ],
+            [
+              -112.084344,
+              33.435382
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "35",
+      "centroid": {
+        "lat": 33.435861,
+        "lon": -112.08277
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.083291,
+              33.435391
+            ],
+            [
+              -112.082238,
+              33.4354
+            ],
+            [
+              -112.08225,
+              33.436331
+            ],
+            [
+              -112.083303,
+              33.436322
+            ],
+            [
+              -112.083291,
+              33.435391
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "36",
+      "centroid": {
+        "lat": 33.435866,
+        "lon": -112.081705
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.082238,
+              33.4354
+            ],
+            [
+              -112.081186,
+              33.435409
+            ],
+            [
+              -112.081197,
+              33.43634
+            ],
+            [
+              -112.08225,
+              33.436331
+            ],
+            [
+              -112.082238,
+              33.4354
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "37",
+      "centroid": {
+        "lat": 33.435879,
+        "lon": -112.080666
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.081186,
+              33.435409
+            ],
+            [
+              -112.080133,
+              33.435418
+            ],
+            [
+              -112.080145,
+              33.43635
+            ],
+            [
+              -112.081197,
+              33.43634
+            ],
+            [
+              -112.081186,
+              33.435409
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "38",
+      "centroid": {
+        "lat": 33.435887,
+        "lon": -112.079609
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.080133,
+              33.435418
+            ],
+            [
+              -112.079081,
+              33.435427
+            ],
+            [
+              -112.079092,
+              33.436359
+            ],
+            [
+              -112.080145,
+              33.43635
+            ],
+            [
+              -112.080133,
+              33.435418
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "39",
+      "centroid": {
+        "lat": 33.435898,
+        "lon": -112.078561
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.079081,
+              33.435427
+            ],
+            [
+              -112.078028,
+              33.435437
+            ],
+            [
+              -112.078039,
+              33.436368
+            ],
+            [
+              -112.079092,
+              33.436359
+            ],
+            [
+              -112.079081,
+              33.435427
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "40",
+      "centroid": {
+        "lat": 33.435906,
+        "lon": -112.077504
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.078028,
+              33.435437
+            ],
+            [
+              -112.076975,
+              33.435446
+            ],
+            [
+              -112.076987,
+              33.436377
+            ],
+            [
+              -112.078039,
+              33.436368
+            ],
+            [
+              -112.078028,
+              33.435437
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "41",
+      "centroid": {
+        "lat": 33.435914,
+        "lon": -112.076448
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.076975,
+              33.435446
+            ],
+            [
+              -112.075923,
+              33.435455
+            ],
+            [
+              -112.075934,
+              33.436386
+            ],
+            [
+              -112.076987,
+              33.436377
+            ],
+            [
+              -112.076975,
+              33.435446
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "42",
+      "centroid": {
+        "lat": 33.43593,
+        "lon": -112.075417
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.075923,
+              33.435455
+            ],
+            [
+              -112.07487,
+              33.435464
+            ],
+            [
+              -112.074882,
+              33.436395
+            ],
+            [
+              -112.075934,
+              33.436386
+            ],
+            [
+              -112.075923,
+              33.435455
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "43",
+      "centroid": {
+        "lat": 33.435932,
+        "lon": -112.074343
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.07487,
+              33.435464
+            ],
+            [
+              -112.073817,
+              33.435473
+            ],
+            [
+              -112.073829,
+              33.436404
+            ],
+            [
+              -112.074882,
+              33.436395
+            ],
+            [
+              -112.07487,
+              33.435464
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "44",
+      "centroid": {
+        "lat": 33.435943,
+        "lon": -112.073295
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.073817,
+              33.435473
+            ],
+            [
+              -112.072765,
+              33.435482
+            ],
+            [
+              -112.072776,
+              33.436414
+            ],
+            [
+              -112.073829,
+              33.436404
+            ],
+            [
+              -112.073817,
+              33.435473
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "45",
+      "centroid": {
+        "lat": 33.436745,
+        "lon": -112.088042
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.088566,
+              33.436276
+            ],
+            [
+              -112.087513,
+              33.436285
+            ],
+            [
+              -112.087525,
+              33.437217
+            ],
+            [
+              -112.088577,
+              33.437207
+            ],
+            [
+              -112.088566,
+              33.436276
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "46",
+      "centroid": {
+        "lat": 33.436756,
+        "lon": -112.086994
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.087513,
+              33.436285
+            ],
+            [
+              -112.08646,
+              33.436294
+            ],
+            [
+              -112.086472,
+              33.437226
+            ],
+            [
+              -112.087525,
+              33.437217
+            ],
+            [
+              -112.087513,
+              33.436285
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "47",
+      "centroid": {
+        "lat": 33.436764,
+        "lon": -112.085938
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.08646,
+              33.436294
+            ],
+            [
+              -112.085408,
+              33.436304
+            ],
+            [
+              -112.085419,
+              33.437235
+            ],
+            [
+              -112.086472,
+              33.437226
+            ],
+            [
+              -112.08646,
+              33.436294
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "48",
+      "centroid": {
+        "lat": 33.436775,
+        "lon": -112.08489
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.085408,
+              33.436304
+            ],
+            [
+              -112.084355,
+              33.436313
+            ],
+            [
+              -112.084367,
+              33.437244
+            ],
+            [
+              -112.085419,
+              33.437235
+            ],
+            [
+              -112.085408,
+              33.436304
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "49",
+      "centroid": {
+        "lat": 33.43678,
+        "lon": -112.083825
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.084355,
+              33.436313
+            ],
+            [
+              -112.083303,
+              33.436322
+            ],
+            [
+              -112.083314,
+              33.437253
+            ],
+            [
+              -112.084367,
+              33.437244
+            ],
+            [
+              -112.084355,
+              33.436313
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "50",
+      "centroid": {
+        "lat": 33.436793,
+        "lon": -112.082785
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.083303,
+              33.436322
+            ],
+            [
+              -112.08225,
+              33.436331
+            ],
+            [
+              -112.082261,
+              33.437263
+            ],
+            [
+              -112.083314,
+              33.437253
+            ],
+            [
+              -112.083303,
+              33.436322
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "51",
+      "centroid": {
+        "lat": 33.436801,
+        "lon": -112.081729
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.08225,
+              33.436331
+            ],
+            [
+              -112.081197,
+              33.43634
+            ],
+            [
+              -112.081209,
+              33.437272
+            ],
+            [
+              -112.082261,
+              33.437263
+            ],
+            [
+              -112.08225,
+              33.436331
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "52",
+      "centroid": {
+        "lat": 33.436812,
+        "lon": -112.080681
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.081197,
+              33.43634
+            ],
+            [
+              -112.080145,
+              33.43635
+            ],
+            [
+              -112.080156,
+              33.437281
+            ],
+            [
+              -112.081209,
+              33.437272
+            ],
+            [
+              -112.081197,
+              33.43634
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "53",
+      "centroid": {
+        "lat": 33.436822,
+        "lon": -112.079633
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.080145,
+              33.43635
+            ],
+            [
+              -112.079092,
+              33.436359
+            ],
+            [
+              -112.079104,
+              33.43729
+            ],
+            [
+              -112.080156,
+              33.437281
+            ],
+            [
+              -112.080145,
+              33.43635
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "54",
+      "centroid": {
+        "lat": 33.436828,
+        "lon": -112.078567
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.079092,
+              33.436359
+            ],
+            [
+              -112.078039,
+              33.436368
+            ],
+            [
+              -112.078051,
+              33.437299
+            ],
+            [
+              -112.079104,
+              33.43729
+            ],
+            [
+              -112.079092,
+              33.436359
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "55",
+      "centroid": {
+        "lat": 33.436841,
+        "lon": -112.077528
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.078039,
+              33.436368
+            ],
+            [
+              -112.076987,
+              33.436377
+            ],
+            [
+              -112.076998,
+              33.437308
+            ],
+            [
+              -112.078051,
+              33.437299
+            ],
+            [
+              -112.078039,
+              33.436368
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "56",
+      "centroid": {
+        "lat": 33.436849,
+        "lon": -112.076471
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.076987,
+              33.436377
+            ],
+            [
+              -112.075934,
+              33.436386
+            ],
+            [
+              -112.075946,
+              33.437318
+            ],
+            [
+              -112.076998,
+              33.437308
+            ],
+            [
+              -112.076987,
+              33.436377
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "57",
+      "centroid": {
+        "lat": 33.436857,
+        "lon": -112.075415
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.075934,
+              33.436386
+            ],
+            [
+              -112.074882,
+              33.436395
+            ],
+            [
+              -112.074893,
+              33.437327
+            ],
+            [
+              -112.075946,
+              33.437318
+            ],
+            [
+              -112.075934,
+              33.436386
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "58",
+      "centroid": {
+        "lat": 33.436867,
+        "lon": -112.074367
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.074882,
+              33.436395
+            ],
+            [
+              -112.073829,
+              33.436404
+            ],
+            [
+              -112.07384,
+              33.437336
+            ],
+            [
+              -112.074893,
+              33.437327
+            ],
+            [
+              -112.074882,
+              33.436395
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "59",
+      "centroid": {
+        "lat": 33.436878,
+        "lon": -112.073318
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.073829,
+              33.436404
+            ],
+            [
+              -112.072776,
+              33.436414
+            ],
+            [
+              -112.072788,
+              33.437345
+            ],
+            [
+              -112.07384,
+              33.437336
+            ],
+            [
+              -112.073829,
+              33.436404
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "60",
+      "centroid": {
+        "lat": 33.437678,
+        "lon": -112.088057
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.088577,
+              33.437207
+            ],
+            [
+              -112.087525,
+              33.437217
+            ],
+            [
+              -112.087536,
+              33.438148
+            ],
+            [
+              -112.088589,
+              33.438139
+            ],
+            [
+              -112.088577,
+              33.437207
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "61",
+      "centroid": {
+        "lat": 33.437686,
+        "lon": -112.087001
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.087525,
+              33.437217
+            ],
+            [
+              -112.086472,
+              33.437226
+            ],
+            [
+              -112.086484,
+              33.438157
+            ],
+            [
+              -112.087536,
+              33.438148
+            ],
+            [
+              -112.087525,
+              33.437217
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "62",
+      "centroid": {
+        "lat": 33.437696,
+        "lon": -112.085953
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.086472,
+              33.437226
+            ],
+            [
+              -112.085419,
+              33.437235
+            ],
+            [
+              -112.085431,
+              33.438166
+            ],
+            [
+              -112.086484,
+              33.438157
+            ],
+            [
+              -112.086472,
+              33.437226
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "63",
+      "centroid": {
+        "lat": 33.437707,
+        "lon": -112.084905
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.085419,
+              33.437235
+            ],
+            [
+              -112.084367,
+              33.437244
+            ],
+            [
+              -112.084378,
+              33.438176
+            ],
+            [
+              -112.085431,
+              33.438166
+            ],
+            [
+              -112.085419,
+              33.437235
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "64",
+      "centroid": {
+        "lat": 33.437715,
+        "lon": -112.083848
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.084367,
+              33.437244
+            ],
+            [
+              -112.083314,
+              33.437253
+            ],
+            [
+              -112.083326,
+              33.438185
+            ],
+            [
+              -112.084378,
+              33.438176
+            ],
+            [
+              -112.084367,
+              33.437244
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "65",
+      "centroid": {
+        "lat": 33.437723,
+        "lon": -112.082792
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.083314,
+              33.437253
+            ],
+            [
+              -112.082261,
+              33.437263
+            ],
+            [
+              -112.082273,
+              33.438194
+            ],
+            [
+              -112.083326,
+              33.438185
+            ],
+            [
+              -112.083314,
+              33.437253
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "66",
+      "centroid": {
+        "lat": 33.437734,
+        "lon": -112.081744
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.082261,
+              33.437263
+            ],
+            [
+              -112.081209,
+              33.437272
+            ],
+            [
+              -112.08122,
+              33.438203
+            ],
+            [
+              -112.082273,
+              33.438194
+            ],
+            [
+              -112.082261,
+              33.437263
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "67",
+      "centroid": {
+        "lat": 33.437739,
+        "lon": -112.080679
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.081209,
+              33.437272
+            ],
+            [
+              -112.080156,
+              33.437281
+            ],
+            [
+              -112.080168,
+              33.438212
+            ],
+            [
+              -112.08122,
+              33.438203
+            ],
+            [
+              -112.081209,
+              33.437272
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "68",
+      "centroid": {
+        "lat": 33.437752,
+        "lon": -112.079639
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.080156,
+              33.437281
+            ],
+            [
+              -112.079104,
+              33.43729
+            ],
+            [
+              -112.079115,
+              33.438221
+            ],
+            [
+              -112.080168,
+              33.438212
+            ],
+            [
+              -112.080156,
+              33.437281
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "69",
+      "centroid": {
+        "lat": 33.437758,
+        "lon": -112.078574
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.079104,
+              33.43729
+            ],
+            [
+              -112.078051,
+              33.437299
+            ],
+            [
+              -112.078062,
+              33.438231
+            ],
+            [
+              -112.079115,
+              33.438221
+            ],
+            [
+              -112.079104,
+              33.43729
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "70",
+      "centroid": {
+        "lat": 33.437773,
+        "lon": -112.077543
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.078051,
+              33.437299
+            ],
+            [
+              -112.076998,
+              33.437308
+            ],
+            [
+              -112.07701,
+              33.43824
+            ],
+            [
+              -112.078062,
+              33.438231
+            ],
+            [
+              -112.078051,
+              33.437299
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "71",
+      "centroid": {
+        "lat": 33.437776,
+        "lon": -112.076469
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.076998,
+              33.437308
+            ],
+            [
+              -112.075946,
+              33.437318
+            ],
+            [
+              -112.075957,
+              33.438249
+            ],
+            [
+              -112.07701,
+              33.43824
+            ],
+            [
+              -112.076998,
+              33.437308
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "72",
+      "centroid": {
+        "lat": 33.437787,
+        "lon": -112.075421
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.075946,
+              33.437318
+            ],
+            [
+              -112.074893,
+              33.437327
+            ],
+            [
+              -112.074905,
+              33.438258
+            ],
+            [
+              -112.075957,
+              33.438249
+            ],
+            [
+              -112.075946,
+              33.437318
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "73",
+      "centroid": {
+        "lat": 33.437797,
+        "lon": -112.074373
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.074893,
+              33.437327
+            ],
+            [
+              -112.07384,
+              33.437336
+            ],
+            [
+              -112.073852,
+              33.438267
+            ],
+            [
+              -112.074905,
+              33.438258
+            ],
+            [
+              -112.074893,
+              33.437327
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "74",
+      "centroid": {
+        "lat": 33.437808,
+        "lon": -112.073325
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.07384,
+              33.437336
+            ],
+            [
+              -112.072788,
+              33.437345
+            ],
+            [
+              -112.072799,
+              33.438276
+            ],
+            [
+              -112.073852,
+              33.438267
+            ],
+            [
+              -112.07384,
+              33.437336
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "75",
+      "centroid": {
+        "lat": 33.438608,
+        "lon": -112.088064
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.088589,
+              33.438139
+            ],
+            [
+              -112.087536,
+              33.438148
+            ],
+            [
+              -112.087548,
+              33.439079
+            ],
+            [
+              -112.088601,
+              33.43907
+            ],
+            [
+              -112.088589,
+              33.438139
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "76",
+      "centroid": {
+        "lat": 33.438618,
+        "lon": -112.087016
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.087536,
+              33.438148
+            ],
+            [
+              -112.086484,
+              33.438157
+            ],
+            [
+              -112.086495,
+              33.439088
+            ],
+            [
+              -112.087548,
+              33.439079
+            ],
+            [
+              -112.087536,
+              33.438148
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "77",
+      "centroid": {
+        "lat": 33.438626,
+        "lon": -112.085959
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.086484,
+              33.438157
+            ],
+            [
+              -112.085431,
+              33.438166
+            ],
+            [
+              -112.085443,
+              33.439098
+            ],
+            [
+              -112.086495,
+              33.439088
+            ],
+            [
+              -112.086484,
+              33.438157
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "78",
+      "centroid": {
+        "lat": 33.438639,
+        "lon": -112.08492
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.085431,
+              33.438166
+            ],
+            [
+              -112.084378,
+              33.438176
+            ],
+            [
+              -112.08439,
+              33.439107
+            ],
+            [
+              -112.085443,
+              33.439098
+            ],
+            [
+              -112.085431,
+              33.438166
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "79",
+      "centroid": {
+        "lat": 33.438645,
+        "lon": -112.083855
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.084378,
+              33.438176
+            ],
+            [
+              -112.083326,
+              33.438185
+            ],
+            [
+              -112.083337,
+              33.439116
+            ],
+            [
+              -112.08439,
+              33.439107
+            ],
+            [
+              -112.084378,
+              33.438176
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "80",
+      "centroid": {
+        "lat": 33.438656,
+        "lon": -112.082807
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.083326,
+              33.438185
+            ],
+            [
+              -112.082273,
+              33.438194
+            ],
+            [
+              -112.082285,
+              33.439125
+            ],
+            [
+              -112.083337,
+              33.439116
+            ],
+            [
+              -112.083326,
+              33.438185
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "81",
+      "centroid": {
+        "lat": 33.438664,
+        "lon": -112.08175
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.082273,
+              33.438194
+            ],
+            [
+              -112.08122,
+              33.438203
+            ],
+            [
+              -112.081232,
+              33.439134
+            ],
+            [
+              -112.082285,
+              33.439125
+            ],
+            [
+              -112.082273,
+              33.438194
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "82",
+      "centroid": {
+        "lat": 33.438677,
+        "lon": -112.080711
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.08122,
+              33.438203
+            ],
+            [
+              -112.080168,
+              33.438212
+            ],
+            [
+              -112.080179,
+              33.439144
+            ],
+            [
+              -112.081232,
+              33.439134
+            ],
+            [
+              -112.08122,
+              33.438203
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "83",
+      "centroid": {
+        "lat": 33.438685,
+        "lon": -112.079654
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.080168,
+              33.438212
+            ],
+            [
+              -112.079115,
+              33.438221
+            ],
+            [
+              -112.079127,
+              33.439153
+            ],
+            [
+              -112.080179,
+              33.439144
+            ],
+            [
+              -112.080168,
+              33.438212
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "84",
+      "centroid": {
+        "lat": 33.43869,
+        "lon": -112.078589
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.079115,
+              33.438221
+            ],
+            [
+              -112.078062,
+              33.438231
+            ],
+            [
+              -112.078074,
+              33.439162
+            ],
+            [
+              -112.079127,
+              33.439153
+            ],
+            [
+              -112.079115,
+              33.438221
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "85",
+      "centroid": {
+        "lat": 33.438698,
+        "lon": -112.077532
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.078062,
+              33.438231
+            ],
+            [
+              -112.07701,
+              33.43824
+            ],
+            [
+              -112.077021,
+              33.439171
+            ],
+            [
+              -112.078074,
+              33.439162
+            ],
+            [
+              -112.078062,
+              33.438231
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "86",
+      "centroid": {
+        "lat": 33.438711,
+        "lon": -112.076493
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.07701,
+              33.43824
+            ],
+            [
+              -112.075957,
+              33.438249
+            ],
+            [
+              -112.075969,
+              33.43918
+            ],
+            [
+              -112.077021,
+              33.439171
+            ],
+            [
+              -112.07701,
+              33.43824
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "87",
+      "centroid": {
+        "lat": 33.438722,
+        "lon": -112.075445
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.075957,
+              33.438249
+            ],
+            [
+              -112.074905,
+              33.438258
+            ],
+            [
+              -112.074916,
+              33.439189
+            ],
+            [
+              -112.075969,
+              33.43918
+            ],
+            [
+              -112.075957,
+              33.438249
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "88",
+      "centroid": {
+        "lat": 33.438729,
+        "lon": -112.074388
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.074905,
+              33.438258
+            ],
+            [
+              -112.073852,
+              33.438267
+            ],
+            [
+              -112.073863,
+              33.439198
+            ],
+            [
+              -112.074916,
+              33.439189
+            ],
+            [
+              -112.074905,
+              33.438258
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "89",
+      "centroid": {
+        "lat": 33.438735,
+        "lon": -112.073323
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.073852,
+              33.438267
+            ],
+            [
+              -112.072799,
+              33.438276
+            ],
+            [
+              -112.072811,
+              33.439208
+            ],
+            [
+              -112.073863,
+              33.439198
+            ],
+            [
+              -112.073852,
+              33.438267
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "90",
+      "centroid": {
+        "lat": 33.43954,
+        "lon": -112.088079
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.088601,
+              33.43907
+            ],
+            [
+              -112.087548,
+              33.439079
+            ],
+            [
+              -112.08756,
+              33.440011
+            ],
+            [
+              -112.088612,
+              33.440001
+            ],
+            [
+              -112.088601,
+              33.43907
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "91",
+      "centroid": {
+        "lat": 33.439553,
+        "lon": -112.08704
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.087548,
+              33.439079
+            ],
+            [
+              -112.086495,
+              33.439088
+            ],
+            [
+              -112.086507,
+              33.44002
+            ],
+            [
+              -112.08756,
+              33.440011
+            ],
+            [
+              -112.087548,
+              33.439079
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "92",
+      "centroid": {
+        "lat": 33.439559,
+        "lon": -112.085975
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.086495,
+              33.439088
+            ],
+            [
+              -112.085443,
+              33.439098
+            ],
+            [
+              -112.085454,
+              33.440029
+            ],
+            [
+              -112.086507,
+              33.44002
+            ],
+            [
+              -112.086495,
+              33.439088
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "93",
+      "centroid": {
+        "lat": 33.439567,
+        "lon": -112.084918
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.085443,
+              33.439098
+            ],
+            [
+              -112.08439,
+              33.439107
+            ],
+            [
+              -112.084402,
+              33.440038
+            ],
+            [
+              -112.085454,
+              33.440029
+            ],
+            [
+              -112.085443,
+              33.439098
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "94",
+      "centroid": {
+        "lat": 33.439575,
+        "lon": -112.083862
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.08439,
+              33.439107
+            ],
+            [
+              -112.083337,
+              33.439116
+            ],
+            [
+              -112.083349,
+              33.440047
+            ],
+            [
+              -112.084402,
+              33.440038
+            ],
+            [
+              -112.08439,
+              33.439107
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "95",
+      "centroid": {
+        "lat": 33.439585,
+        "lon": -112.082814
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.083337,
+              33.439116
+            ],
+            [
+              -112.082285,
+              33.439125
+            ],
+            [
+              -112.082296,
+              33.440057
+            ],
+            [
+              -112.083349,
+              33.440047
+            ],
+            [
+              -112.083337,
+              33.439116
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "96",
+      "centroid": {
+        "lat": 33.439596,
+        "lon": -112.081766
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.082285,
+              33.439125
+            ],
+            [
+              -112.081232,
+              33.439134
+            ],
+            [
+              -112.081244,
+              33.440066
+            ],
+            [
+              -112.082296,
+              33.440057
+            ],
+            [
+              -112.082285,
+              33.439125
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "97",
+      "centroid": {
+        "lat": 33.439601,
+        "lon": -112.0807
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.081232,
+              33.439134
+            ],
+            [
+              -112.080179,
+              33.439144
+            ],
+            [
+              -112.080191,
+              33.440075
+            ],
+            [
+              -112.081244,
+              33.440066
+            ],
+            [
+              -112.081232,
+              33.439134
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "98",
+      "centroid": {
+        "lat": 33.439615,
+        "lon": -112.079661
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.080179,
+              33.439144
+            ],
+            [
+              -112.079127,
+              33.439153
+            ],
+            [
+              -112.079138,
+              33.440084
+            ],
+            [
+              -112.080191,
+              33.440075
+            ],
+            [
+              -112.080179,
+              33.439144
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "99",
+      "centroid": {
+        "lat": 33.439622,
+        "lon": -112.078604
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.079127,
+              33.439153
+            ],
+            [
+              -112.078074,
+              33.439162
+            ],
+            [
+              -112.078085,
+              33.440093
+            ],
+            [
+              -112.079138,
+              33.440084
+            ],
+            [
+              -112.079127,
+              33.439153
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "100",
+      "centroid": {
+        "lat": 33.43963,
+        "lon": -112.077548
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.078074,
+              33.439162
+            ],
+            [
+              -112.077021,
+              33.439171
+            ],
+            [
+              -112.077033,
+              33.440102
+            ],
+            [
+              -112.078085,
+              33.440093
+            ],
+            [
+              -112.078074,
+              33.439162
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "101",
+      "centroid": {
+        "lat": 33.439644,
+        "lon": -112.076508
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.077021,
+              33.439171
+            ],
+            [
+              -112.075969,
+              33.43918
+            ],
+            [
+              -112.07598,
+              33.440112
+            ],
+            [
+              -112.077033,
+              33.440102
+            ],
+            [
+              -112.077021,
+              33.439171
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "102",
+      "centroid": {
+        "lat": 33.439651,
+        "lon": -112.075451
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.075969,
+              33.43918
+            ],
+            [
+              -112.074916,
+              33.439189
+            ],
+            [
+              -112.074927,
+              33.440121
+            ],
+            [
+              -112.07598,
+              33.440112
+            ],
+            [
+              -112.075969,
+              33.43918
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "103",
+      "centroid": {
+        "lat": 33.439657,
+        "lon": -112.074386
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.074916,
+              33.439189
+            ],
+            [
+              -112.073863,
+              33.439198
+            ],
+            [
+              -112.073875,
+              33.44013
+            ],
+            [
+              -112.074927,
+              33.440121
+            ],
+            [
+              -112.074916,
+              33.439189
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "104",
+      "centroid": {
+        "lat": 33.43967,
+        "lon": -112.073346
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.073863,
+              33.439198
+            ],
+            [
+              -112.072811,
+              33.439208
+            ],
+            [
+              -112.072822,
+              33.440139
+            ],
+            [
+              -112.073875,
+              33.44013
+            ],
+            [
+              -112.073863,
+              33.439198
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "105",
+      "centroid": {
+        "lat": 33.44047,
+        "lon": -112.088086
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.088612,
+              33.440001
+            ],
+            [
+              -112.08756,
+              33.440011
+            ],
+            [
+              -112.087571,
+              33.440942
+            ],
+            [
+              -112.088624,
+              33.440933
+            ],
+            [
+              -112.088612,
+              33.440001
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "106",
+      "centroid": {
+        "lat": 33.440483,
+        "lon": -112.087047
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.08756,
+              33.440011
+            ],
+            [
+              -112.086507,
+              33.44002
+            ],
+            [
+              -112.086518,
+              33.440951
+            ],
+            [
+              -112.087571,
+              33.440942
+            ],
+            [
+              -112.08756,
+              33.440011
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "107",
+      "centroid": {
+        "lat": 33.440489,
+        "lon": -112.085981
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.086507,
+              33.44002
+            ],
+            [
+              -112.085454,
+              33.440029
+            ],
+            [
+              -112.085466,
+              33.44096
+            ],
+            [
+              -112.086518,
+              33.440951
+            ],
+            [
+              -112.086507,
+              33.44002
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "108",
+      "centroid": {
+        "lat": 33.440497,
+        "lon": -112.084925
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.085454,
+              33.440029
+            ],
+            [
+              -112.084402,
+              33.440038
+            ],
+            [
+              -112.084413,
+              33.440969
+            ],
+            [
+              -112.085466,
+              33.44096
+            ],
+            [
+              -112.085454,
+              33.440029
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "109",
+      "centroid": {
+        "lat": 33.440507,
+        "lon": -112.083877
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.084402,
+              33.440038
+            ],
+            [
+              -112.083349,
+              33.440047
+            ],
+            [
+              -112.08336,
+              33.440979
+            ],
+            [
+              -112.084413,
+              33.440969
+            ],
+            [
+              -112.084402,
+              33.440038
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "110",
+      "centroid": {
+        "lat": 33.440518,
+        "lon": -112.082829
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.083349,
+              33.440047
+            ],
+            [
+              -112.082296,
+              33.440057
+            ],
+            [
+              -112.082308,
+              33.440988
+            ],
+            [
+              -112.08336,
+              33.440979
+            ],
+            [
+              -112.083349,
+              33.440047
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "111",
+      "centroid": {
+        "lat": 33.440531,
+        "lon": -112.08179
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.082296,
+              33.440057
+            ],
+            [
+              -112.081244,
+              33.440066
+            ],
+            [
+              -112.081255,
+              33.440997
+            ],
+            [
+              -112.082308,
+              33.440988
+            ],
+            [
+              -112.082296,
+              33.440057
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "112",
+      "centroid": {
+        "lat": 33.440539,
+        "lon": -112.080733
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.081244,
+              33.440066
+            ],
+            [
+              -112.080191,
+              33.440075
+            ],
+            [
+              -112.080202,
+              33.441006
+            ],
+            [
+              -112.081255,
+              33.440997
+            ],
+            [
+              -112.081244,
+              33.440066
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "113",
+      "centroid": {
+        "lat": 33.440542,
+        "lon": -112.079659
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.080191,
+              33.440075
+            ],
+            [
+              -112.079138,
+              33.440084
+            ],
+            [
+              -112.07915,
+              33.441015
+            ],
+            [
+              -112.080202,
+              33.441006
+            ],
+            [
+              -112.080191,
+              33.440075
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "114",
+      "centroid": {
+        "lat": 33.440557,
+        "lon": -112.078628
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.079138,
+              33.440084
+            ],
+            [
+              -112.078085,
+              33.440093
+            ],
+            [
+              -112.078097,
+              33.441025
+            ],
+            [
+              -112.07915,
+              33.441015
+            ],
+            [
+              -112.079138,
+              33.440084
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "115",
+      "centroid": {
+        "lat": 33.440563,
+        "lon": -112.077563
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.078085,
+              33.440093
+            ],
+            [
+              -112.077033,
+              33.440102
+            ],
+            [
+              -112.077044,
+              33.441034
+            ],
+            [
+              -112.078097,
+              33.441025
+            ],
+            [
+              -112.078085,
+              33.440093
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "116",
+      "centroid": {
+        "lat": 33.440573,
+        "lon": -112.076515
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.077033,
+              33.440102
+            ],
+            [
+              -112.07598,
+              33.440112
+            ],
+            [
+              -112.075992,
+              33.441043
+            ],
+            [
+              -112.077044,
+              33.441034
+            ],
+            [
+              -112.077033,
+              33.440102
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "117",
+      "centroid": {
+        "lat": 33.440584,
+        "lon": -112.075467
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.07598,
+              33.440112
+            ],
+            [
+              -112.074927,
+              33.440121
+            ],
+            [
+              -112.074939,
+              33.441052
+            ],
+            [
+              -112.075992,
+              33.441043
+            ],
+            [
+              -112.07598,
+              33.440112
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "118",
+      "centroid": {
+        "lat": 33.440592,
+        "lon": -112.07441
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.074927,
+              33.440121
+            ],
+            [
+              -112.073875,
+              33.44013
+            ],
+            [
+              -112.073886,
+              33.441061
+            ],
+            [
+              -112.074939,
+              33.441052
+            ],
+            [
+              -112.074927,
+              33.440121
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "119",
+      "centroid": {
+        "lat": 33.440597,
+        "lon": -112.073344
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.073875,
+              33.44013
+            ],
+            [
+              -112.072822,
+              33.440139
+            ],
+            [
+              -112.072834,
+              33.44107
+            ],
+            [
+              -112.073886,
+              33.441061
+            ],
+            [
+              -112.073875,
+              33.44013
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "120",
+      "centroid": {
+        "lat": 33.4414,
+        "lon": -112.088092
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.088624,
+              33.440933
+            ],
+            [
+              -112.087571,
+              33.440942
+            ],
+            [
+              -112.087583,
+              33.441873
+            ],
+            [
+              -112.088635,
+              33.441864
+            ],
+            [
+              -112.088624,
+              33.440933
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "121",
+      "centroid": {
+        "lat": 33.441413,
+        "lon": -112.087053
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.087571,
+              33.440942
+            ],
+            [
+              -112.086518,
+              33.440951
+            ],
+            [
+              -112.08653,
+              33.441882
+            ],
+            [
+              -112.087583,
+              33.441873
+            ],
+            [
+              -112.087571,
+              33.440942
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "122",
+      "centroid": {
+        "lat": 33.441421,
+        "lon": -112.085997
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.086518,
+              33.440951
+            ],
+            [
+              -112.085466,
+              33.44096
+            ],
+            [
+              -112.085477,
+              33.441892
+            ],
+            [
+              -112.08653,
+              33.441882
+            ],
+            [
+              -112.086518,
+              33.440951
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "123",
+      "centroid": {
+        "lat": 33.441432,
+        "lon": -112.084949
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.085466,
+              33.44096
+            ],
+            [
+              -112.084413,
+              33.440969
+            ],
+            [
+              -112.084425,
+              33.441901
+            ],
+            [
+              -112.085477,
+              33.441892
+            ],
+            [
+              -112.085466,
+              33.44096
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "124",
+      "centroid": {
+        "lat": 33.44144,
+        "lon": -112.083892
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.084413,
+              33.440969
+            ],
+            [
+              -112.08336,
+              33.440979
+            ],
+            [
+              -112.083372,
+              33.44191
+            ],
+            [
+              -112.084425,
+              33.441901
+            ],
+            [
+              -112.084413,
+              33.440969
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "125",
+      "centroid": {
+        "lat": 33.441448,
+        "lon": -112.082835
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.08336,
+              33.440979
+            ],
+            [
+              -112.082308,
+              33.440988
+            ],
+            [
+              -112.082319,
+              33.441919
+            ],
+            [
+              -112.083372,
+              33.44191
+            ],
+            [
+              -112.08336,
+              33.440979
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "126",
+      "centroid": {
+        "lat": 33.441458,
+        "lon": -112.081787
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.082308,
+              33.440988
+            ],
+            [
+              -112.081255,
+              33.440997
+            ],
+            [
+              -112.081267,
+              33.441928
+            ],
+            [
+              -112.082319,
+              33.441919
+            ],
+            [
+              -112.082308,
+              33.440988
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "127",
+      "centroid": {
+        "lat": 33.441466,
+        "lon": -112.080731
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.081255,
+              33.440997
+            ],
+            [
+              -112.080202,
+              33.441006
+            ],
+            [
+              -112.080214,
+              33.441938
+            ],
+            [
+              -112.081267,
+              33.441928
+            ],
+            [
+              -112.081255,
+              33.440997
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "128",
+      "centroid": {
+        "lat": 33.441474,
+        "lon": -112.079674
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.080202,
+              33.441006
+            ],
+            [
+              -112.07915,
+              33.441015
+            ],
+            [
+              -112.079161,
+              33.441947
+            ],
+            [
+              -112.080214,
+              33.441938
+            ],
+            [
+              -112.080202,
+              33.441006
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "129",
+      "centroid": {
+        "lat": 33.441487,
+        "lon": -112.078635
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.07915,
+              33.441015
+            ],
+            [
+              -112.078097,
+              33.441025
+            ],
+            [
+              -112.078109,
+              33.441956
+            ],
+            [
+              -112.079161,
+              33.441947
+            ],
+            [
+              -112.07915,
+              33.441015
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    },
+    {
+      "id": "130",
+      "centroid": {
+        "lat": 33.441493,
+        "lon": -112.077569
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -112.078097,
+              33.441025
+            ],
+            [
+              -112.077044,
+              33.441034
+            ],
+            [
+              -112.077056,
+              33.441965
+            ],
+            [
+              -112.078109,
+              33.441956
+            ],
+            [
+              -112.078097,
+              33.441025
+            ]
+          ]
+        ]
+      },
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent"
+    }
+  ],
+  "zones": [
+    {
+      "id": 0,
+      "label": "Hot & Persistent",
+      "tile_count": 131,
+      "mean_severity_score": 50.0,
+      "mean_snapshot_temp_c": 38.81,
+      "mean_exceedance_hours": 11.0,
+      "min_severity_score": 50.0,
+      "max_severity_score": 50.0
+    },
+    {
+      "id": 1,
+      "label": "Hot & Brief",
+      "tile_count": 0,
+      "mean_severity_score": null,
+      "mean_snapshot_temp_c": null,
+      "mean_exceedance_hours": null,
+      "min_severity_score": null,
+      "max_severity_score": null
+    },
+    {
+      "id": 2,
+      "label": "Cooler & Persistent",
+      "tile_count": 0,
+      "mean_severity_score": null,
+      "mean_snapshot_temp_c": null,
+      "mean_exceedance_hours": null,
+      "min_severity_score": null,
+      "max_severity_score": null
+    },
+    {
+      "id": 3,
+      "label": "Cooler & Brief",
+      "tile_count": 0,
+      "mean_severity_score": null,
+      "mean_snapshot_temp_c": null,
+      "mean_exceedance_hours": null,
+      "min_severity_score": null,
+      "max_severity_score": null
+    }
+  ],
+  "sites": [
+    {
+      "id": "bethune-elementary",
+      "name": "Bethune Elementary",
+      "role": "school",
+      "role_label": "School",
+      "address": "1310 S 15th Ave, Phoenix, AZ 85007",
+      "coordinates": {
+        "lat": 33.4354,
+        "lon": -112.0913
+      },
+      "tile_id": "30",
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent",
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "env": {
+        "anchor_temperature_c": 38.81,
+        "apparent_temperature_c": 40.1,
+        "wet_bulb_temperature_c": 23.0,
+        "relative_humidity_percent": 25.3,
+        "air_quality_idx": 54.5,
+        "solar_irradiance_ghi_w_m2": 771.89,
+        "elevation_m": 325.0,
+        "timezone": "GMT-7"
+      },
+      "land_cover": {
+        "image_url": "/data/satellite/bethune-elementary.png",
+        "image_year": null,
+        "image_date": null,
+        "segments": {
+          "building": 62.61,
+          "tree": 2.25,
+          "road, route": 10.15,
+          "earth, ground": 13.23,
+          "plant": 2.93,
+          "others": 8.83
+        },
+        "buckets": {
+          "impervious_pct": 72.8,
+          "vegetation_pct": 5.2,
+          "bare_pct": 13.2,
+          "water_pct": 0.0,
+          "other_pct": 8.8
+        }
+      }
+    },
+    {
+      "id": "matthew-henson-park",
+      "name": "Matthew Henson Park / Vernell Coleman Recreation Center",
+      "role": "park",
+      "role_label": "Park",
+      "address": "803–830 W Tonto St, Phoenix, AZ 85007",
+      "coordinates": {
+        "lat": 33.4394,
+        "lon": -112.0843
+      },
+      "tile_id": "94",
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent",
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "env": {
+        "anchor_temperature_c": 38.81,
+        "apparent_temperature_c": 40.1,
+        "wet_bulb_temperature_c": 23.0,
+        "relative_humidity_percent": 25.3,
+        "air_quality_idx": 54.5,
+        "solar_irradiance_ghi_w_m2": 771.8,
+        "elevation_m": 328.0,
+        "timezone": "GMT-7"
+      },
+      "land_cover": {
+        "image_url": "/data/satellite/matthew-henson-park.png",
+        "image_year": null,
+        "image_date": null,
+        "segments": {
+          "building": 41.68,
+          "sky": 0.68,
+          "tree": 28.99,
+          "road, route": 0.88,
+          "grass": 18.39,
+          "earth, ground": 8.68,
+          "others": 0.71
+        },
+        "buckets": {
+          "impervious_pct": 42.5,
+          "vegetation_pct": 47.4,
+          "bare_pct": 8.7,
+          "water_pct": 0.0,
+          "other_pct": 1.4
+        }
+      }
+    },
+    {
+      "id": "buckeye-central-station",
+      "name": "Buckeye/Central Ave station (B Line)",
+      "role": "transit",
+      "role_label": "Transit",
+      "address": "Central Ave & Buckeye Rd, Phoenix, AZ 85007",
+      "coordinates": {
+        "lat": 33.4363,
+        "lon": -112.0737
+      },
+      "tile_id": "44",
+      "severity_score": 50.0,
+      "severity_band": "High",
+      "zone_id": 0,
+      "zone_label": "Hot & Persistent",
+      "snapshot_temp_c": 38.81,
+      "exceedance_hours": 11.0,
+      "env": {
+        "anchor_temperature_c": 38.81,
+        "apparent_temperature_c": 39.7,
+        "wet_bulb_temperature_c": 22.7,
+        "relative_humidity_percent": 24.9,
+        "air_quality_idx": 54.5,
+        "solar_irradiance_ghi_w_m2": 771.76,
+        "elevation_m": 330.0,
+        "timezone": "GMT-7"
+      },
+      "land_cover": null
+    }
+  ],
+  "reference_points": [
+    {
+      "id": "7th-ave-buckeye-hub",
+      "name": "7th Ave & Buckeye Rd bus hub",
+      "coordinates": {
+        "lat": 33.437,
+        "lon": -112.0826
+      },
+      "note": "Shown for context only; not a measured Site."
+    }
+  ],
+  "heat_intelligence": {
+    "title": "FortyGuard Heat Intelligence Report",
+    "anchor_tile_id": "0",
+    "anchor_coordinates": {
+      "lat": 33.433951,
+      "lon": -112.088005
+    },
+    "anchor_snapshot_temp_f": 101.9,
+    "analyses": [
+      "environmental",
+      "urban"
+    ],
+    "pdf_url": "/downloads/fortyguard-heat-intelligence-report.pdf",
+    "summary": "FortyGuard Heat Intelligence Report generated for the centroid of the highest-score tile (tile 0) on the 2025-09-20 Study Date at an anchor temperature of 101.9 °F, covering the environmental and urban analyses. Narrative context only; not an input to the Heat Severity Score, bands or zones."
+  },
+  "context": {
+    "why_this_aoi": [
+      {
+        "title": "ZIP 85007 recorded 26 heat-related deaths in 2025",
+        "body": "The Maricopa County Department of Public Health 2025 heat-related deaths report lists ZIP 85007 with 26 deaths by injury ZIP code — the largest count in its ZIP table. This is a place-of-injury ZIP count that includes downtown-west/Capitol and unhoused residents, not a neighborhood death rate.",
+        "citation_ids": [
+          "mcdph-2025-heat-deaths"
+        ]
+      },
+      {
+        "title": "Core census tracts rank among the most socially vulnerable",
+        "body": "Census tracts 1143.02 and 1148 have CDC/ATSDR Social Vulnerability Index overall scores of 0.936 and 0.974. An estimated 42–49% of residents have three or more heat-vulnerability factors (ACS 2020–24 / SVI 2022 / ADHS AZSVI; the sources use different data vintages).",
+        "citation_ids": [
+          "cdc-atsdr-svi-2022",
+          "adhs-azsvi",
+          "census-reporter-acs-2020-24"
+        ]
+      },
+      {
+        "title": "Among the lowest tree canopy in Phoenix",
+        "body": "The City of Phoenix Shade Phoenix Plan (2025) finds tree canopy is lowest in Central City South, much of West Phoenix and along the I-17 corridor, often under 8% and sometimes under 5%. The Central City village averages 5.7% tree canopy.",
+        "citation_ids": [
+          "shade-phoenix-2025"
+        ]
+      },
+      {
+        "title": "New light rail meets a hot last mile",
+        "body": "The Buckeye/Central Ave B Line station opened on June 7, 2025 (Valley Metro), and City of Phoenix transit-oriented development planning for the South Central corridor runs through December 2026. The brief frames the school ↔ park ↔ transit “last mile” as a shade and heat-exposure story.",
+        "citation_ids": [
+          "valley-metro-south-central",
+          "phoenix-south-central-tod"
+        ]
+      }
+    ]
+  },
+  "methodology": {
+    "score": "Heat Severity Score is a relative 0–100 index computed across the tiles of this AOI on the Study Date. It is the equal-weight mean of two average-rank percentile ranks: Snapshot temperature at 14:00 local time and Exceedance (hours strictly above 35 °C during the day). Ties share the average 1-based rank and percentile = 100 × (average rank − 1) / (n − 1); the score is rounded to one decimal. It measures heat exposure only — never vulnerability or health risk — and is comparable only within the same AOI and Study Date.",
+    "bands": [
+      {
+        "label": "Low",
+        "min": 0,
+        "max": 25
+      },
+      {
+        "label": "Moderate",
+        "min": 25,
+        "max": 50
+      },
+      {
+        "label": "High",
+        "min": 50,
+        "max": 75
+      },
+      {
+        "label": "Extreme",
+        "min": 75,
+        "max": 100
+      }
+    ],
+    "zones": "Heat Zones group tiles with K-means clustering (k = 4, random_state = 42, n_init = 10) on the two tile features after standardizing Snapshot temperature and Exceedance to zero mean and unit variance. Clusters are labelled deterministically from their raw centroid means: the two clusters with the highest mean Snapshot temperature are Hot and the other two Cooler; within each pair, the higher mean Exceedance is Persistent and the lower is Brief. Zone ids follow the order Hot & Persistent (0), Hot & Brief (1), Cooler & Persistent (2), Cooler & Brief (3).",
+    "units": "Raw values are stored as returned by the API (°C); the interface displays °C first with °F secondary.",
+    "data_caveats": [
+      "Relative index: the Heat Severity Score, Heat Severity Bands and Heat Zones are comparable only within this AOI and Study Date, not across neighborhoods or dates.",
+      "Exposure only: the score describes heat exposure, not health risk or social vulnerability; read it alongside the context indicators.",
+      "Environmental parameters come from a coarse gridded model sampled at one point per Site; apparent temperature is anchored to the containing tile's Snapshot temperature, so it partly reflects that anchor, and heat index is not included.",
+      "Land-cover classes are model estimates from satellite image segmentation with an open-vocabulary label set; the imagery date may be null, and only the school and park Sites have satellite coverage (the transit Site has none).",
+      "Heat and Exceedance are reported on 100 m tiles for a single Study Date (snapshot 14:00 local; Exceedance = hours strictly above 35 °C); they are not live conditions or a forecast."
+    ]
+  }
+}
